@@ -66,7 +66,7 @@ const $=id=>document.getElementById(id);
 const read=(k,d='')=>localStorage.getItem('lexique-studio-'+k)??d;
 const write=(k,v)=>localStorage.setItem('lexique-studio-'+k,v);
 $('endpoint').value=read('endpoint','http://localhost:11434');
-$('model').value=read('model','qwen2.5:3b');
+if(read('model-role-migrated')!=='v1'){write('model','qwen2.5:3b');write('model-role-migrated','v1')}\n$('model').value=read('model','qwen2.5:3b');
 $('systemPrompt').value=read('system-prompt');
 let records=[];
 try{records=JSON.parse(read('records','[]'));if(!Array.isArray(records))records=[]}catch{records=[]}
