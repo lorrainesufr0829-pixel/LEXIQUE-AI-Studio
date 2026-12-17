@@ -10,7 +10,7 @@
 <body>
 <header><div class="brand"><div class="mark"><img src="https://raw.githubusercontent.com/lorrainesufr0829-pixel/FRENCH-LEXIQUES/main/assets/mascot-default.png" alt="小狗五福" loading="eager"></div><div><h1>LEXIQUE AI</h1><p>法语词汇学习空间 · Espace d’apprentissage</p></div><span class="mascot-name">五福陪你学习</span></div><span class="tag"><span class="online-dot"></span> 主模型 · qwen2.5:3b</span></header>
 <main>
-<nav class="side-nav" aria-label="主导航"><div class="nav-caption">学习空间</div><a class="nav-link active" href="#chatPanel"><span>⌂</span> 学习首页</a><a class="nav-link" href="#themeInput"><span>✳</span> 主题词汇推荐</a><a class="nav-link" href="#learningWord"><span>▤</span> 词汇精学</a><a class="nav-link" href="#dashboardPanel"><span>◷</span> 学习驾驶舱</a><div class="nav-caption">工作台</div><a class="nav-link" href="#learningRecordsPanel"><span>▧</span> 学习记录</a><a class="nav-link" href="#benchmarkPanel"><span>⌁</span> 模型性能</a><a class="nav-link" href="#settingsPanel"><span>⚙</span> 模型设置</a><div class="nav-note"><span class="paw">🐾</span><strong>五福小提示</strong><p>先设定目标，再选择适合自己的学习策略。</p></div></nav>
+<nav class="side-nav" aria-label="主导航"><div class="nav-caption">学习空间</div><a class="nav-link active" href="#chatPanel"><span>⌂</span> 学习首页</a><a class="nav-link" href="#themeInput"><span>✳</span> 主题词汇推荐</a><a class="nav-link" href="#learningWord"><span>▤</span> 词汇精学</a><a class="nav-link" href="#dashboardPanel"><span>◷</span> 学习驾驶舱</a><div class="nav-caption">工作台</div><a class="nav-link" href="#learningRecordsPanel"><span>▧</span> 学习记录</a><a class="nav-link" href="#benchmarkPanel"><span>⌁</span> 模型性能</a><a class="nav-link" href="#skillManagerPanel"><span>◇</span> Skill 管理</a><a class="nav-link" href="#settingsPanel"><span>⚙</span> 模型设置</a><div class="nav-note"><span class="paw">🐾</span><strong>五福小提示</strong><p>先设定目标，再选择适合自己的学习策略。</p></div></nav>
 <section class="panel chat" id="chatPanel"><div class="section-heading"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h2>和 AI 一起学习</h2><p class="section-subtitle">从主题出发，发现值得掌握的法语表达。</p></div><span class="session-pill">● 本地学习会话</span></div>
 <div style="background:#f5f8f5;border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 14px">
 <strong style="font-size:13px">主题词汇推荐</strong>
@@ -45,6 +45,16 @@
 <div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="secondary" id="clearChat">清空当前对话</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
 <aside>
 <section class="panel dashboard" id="dashboardPanel"><div class="section-heading compact"><div><span class="eyebrow">LEARNING OVERVIEW</span><h2>学习驾驶舱</h2></div><span class="dashboard-icon">🐾</span></div><div class="goal-card"><div class="goal-top"><span>当前学习进度</span><strong id="dashboardCount">0 / 5</strong></div><div class="progress-track"><span id="dashboardBar" style="width:0%"></span></div><p id="dashboardWord" class="dashboard-word">开始一次词汇学习，五福会帮你记录进度。</p></div><div class="stage-list"><div class="stage-item" data-stage="plan"><span class="stage-dot"></span><div><strong>计划 · Planning</strong><small>制定目标、步骤与达成标准</small></div><em>待开始</em></div><div class="stage-item" data-stage="execute"><span class="stage-dot"></span><div><strong>执行 · Action</strong><small>理解、辨析与练习</small></div><em>待开始</em></div><div class="stage-item" data-stage="monitor"><span class="stage-dot"></span><div><strong>监控 · Monitoring</strong><small>检查学习表现与困难</small></div><em>待开始</em></div><div class="stage-item" data-stage="evaluate"><span class="stage-dot"></span><div><strong>评价与调整 · Evaluation</strong><small>对照目标反思并制定下一轮计划</small></div><em>待开始</em></div></div><div class="strategy-card"><span class="strategy-label">本次学习策略</span><strong id="dashboardStrategy">尚未选择</strong></div></section>
+<section class="panel" id="skillManagerPanel" style="margin-top:18px">
+<h2>Skill 管理</h2>
+<p class="hint">每个 Skill 独立启用/停用、查看规范文档并运行快速测试。设置仅保存在当前浏览器，不会删除 Skill 文件。</p>
+<div id="skillManagerList" style="display:grid;gap:10px"></div>
+<div id="skillDocumentViewer" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8faf8">
+<div class="actions" style="justify-content:space-between;align-items:center"><strong id="skillDocumentTitle">Skill 文档</strong><button type="button" class="secondary" id="closeSkillDocument">关闭文档</button></div>
+<pre id="skillDocumentContent" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;font:12px/1.65 inherit;margin:10px 0 0"></pre>
+</div>
+<div id="skillManagerStatus" class="status" style="margin-top:10px">Skill 状态已就绪。</div>
+</section>
 <section class="panel" id="settingsPanel"><h2>模型连接与设置</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">当前使用模型</label><select id="model"><option value="qwen2.5:3b">主模型 · qwen2.5:3b</option><option value="qwen3:4b">备用模型 · qwen3:4b</option></select></div><p class="hint">地址保持为 http://localhost:11434。默认使用 qwen2.5:3b；qwen3:4b 作为备用模型，可在上方下拉框手动切换。先点击「检测连接」；检测成功后即可在左侧发送法语单词。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
 <section class="panel" style="margin-top:18px" id="benchmarkPanel">
 <h2>模型性能测试</h2>
@@ -64,6 +74,7 @@
 <div class="footer">LEXIQUE AI Studio · Ollama 本机直连版 · 独立论文原型测试环境。不连接正式 LEXIQUE 网站、Supabase 或正式用户数据。</div>
 <script src="./js/skills/theme-vocabulary.js"></script>
 <script src="./js/skills/word-meaning-analysis.js"></script>
+<script src="./js/skills/registry.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const read=(k,d='')=>localStorage.getItem('lexique-studio-'+k)??d;
@@ -79,6 +90,42 @@ let activeLearning=null,activeFlow=null,awaitingAnswer=false;
 function saveLearning(){write('vocab-progress',JSON.stringify(learningRecords));renderLearningRecords();updateDashboard()}
 function renderLearningRecords(){const root=$('learningRecords');if(!root)return;root.innerHTML='';if(!learningRecords.length){root.innerHTML='<p class="hint">完成词汇学习后，这里会保存本地学习进度。</p>';return}learningRecords.slice().reverse().slice(0,12).forEach(r=>{const el=document.createElement('div');el.className='record';const steps=['讲解','练习','作答','批改','复习'].map((n,i)=>n+'：'+(r.steps[i]?'✓':'—')).join('　');el.textContent=r.word+' · '+r.date+'\n'+steps+(r.answer?'\n答案：'+r.answer:'');root.appendChild(el)})}
 function status(t){$('status').textContent=t}
+function renderSkillManager(){
+ const root=$('skillManagerList');if(!root||!window.SkillRegistry)return;
+ root.innerHTML='';
+ window.SkillRegistry.list().forEach(skill=>{
+  const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdfb';
+  const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap';
+  const info=document.createElement('div');info.style.cssText='min-width:180px;flex:1';
+  const name=document.createElement('strong');name.textContent=skill.name+' · v'+skill.version;name.style.cssText='display:block;font-size:13px';
+  const id=document.createElement('small');id.textContent=skill.id;id.style.cssText='display:block;color:var(--muted);margin:3px 0 5px';
+  const desc=document.createElement('p');desc.className='hint';desc.style.margin='0';desc.textContent=skill.description;info.append(name,id,desc);
+  const toggleLabel=document.createElement('label');toggleLabel.style.cssText='display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap';
+  const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=skill.enabled;toggle.setAttribute('aria-label','启用'+skill.name);
+  toggle.addEventListener('change',()=>{window.SkillRegistry.setEnabled(skill.id,toggle.checked);$('skillManagerStatus').textContent=skill.name+(toggle.checked?'已启用。':'已停用。');});
+  toggleLabel.append(toggle,document.createTextNode(skill.enabled?'已启用':'已停用'));top.append(info,toggleLabel);
+  const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+  const docBtn=document.createElement('button');docBtn.type='button';docBtn.className='secondary';docBtn.textContent='查看 SKILL.md';
+  docBtn.addEventListener('click',async()=>{
+   $('skillDocumentViewer').hidden=false;$('skillDocumentTitle').textContent=skill.name+' · SKILL.md';$('skillDocumentContent').textContent='正在读取文档…';
+   try{const response=await fetch('./'+skill.document,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);$('skillDocumentContent').textContent=await response.text();$('skillManagerStatus').textContent='已加载 '+skill.document;}
+   catch(error){$('skillDocumentContent').textContent='文档读取失败：'+error.message+'。请确认 SKILL.md 已部署。';}
+  });
+  const testBtn=document.createElement('button');testBtn.type='button';testBtn.textContent='快速测试';
+  testBtn.addEventListener('click',()=>{
+   if(!window.SkillRegistry.isEnabled(skill.id)){$('skillManagerStatus').textContent='该 Skill 已停用，请先启用再测试。';return}
+   if(skill.id==='theme-vocabulary-recommendation'){
+    $('themeInput').value="La protection de l'environnement";$('themeLevel').value='B2–C1';$('themeCount').value='10';$('themeInput').scrollIntoView({behavior:'smooth',block:'center'});recommendThemeWords();
+   }else if(skill.id==='word-meaning-analysis'){
+    $('learningWord').value='incontournable';$('learningWord').scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('.taskFlowBtn[data-flow="learn"]').click();
+   }
+   $('skillManagerStatus').textContent='已启动 '+skill.name+' 快速测试，请检查输出。';
+  });
+  actions.append(docBtn,testBtn);card.append(top,actions);root.appendChild(card);
+ });
+}
+$('closeSkillDocument').onclick=()=>{$('skillDocumentViewer').hidden=true};
+
 function addMessage(text,role){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight}
 function addAssistantResponse(answer,thinking=''){addMessage(answer,'assistant');if(thinking){const details=document.createElement('details');details.className='thinking-details';const summary=document.createElement('summary');summary.textContent='查看模型思考过程（默认隐藏）';const pre=document.createElement('pre');pre.textContent=thinking;details.append(summary,pre);$('messages').appendChild(details)}$('messages').scrollTop=$('messages').scrollHeight}
 function renderRecords(){const root=$('records');root.innerHTML='';if(!records.length){root.innerHTML='<p class="hint">尚无测试记录。</p>';return}records.slice().reverse().forEach(r=>{const el=document.createElement('div');el.className='record';el.textContent=r.time+' · '+r.result+'\n'+r.input;root.appendChild(el)})}
@@ -129,7 +176,7 @@ if(activeFlow==='check'&&activeLearning?.exercise){
 const system=$('systemPrompt').value.trim();const responseRules='回答要求：只输出面向学习者的最终答案。严格遵守用户明确给出的数量、天数、时长、格式和难度，不得擅自增加或减少；制定学习计划时，天数必须与用户要求完全一致，每日时间分配之和不得超过用户给定时长。严禁输出内部思考、分析草稿、写作计划、字数计算、复述指令、自我对话或任何“首先，用户要求我……”一类元叙述。不要解释你将如何回答。若任务是词汇讲解，直接按用户指定的教学结构完成内容，确保例句和答案完整。';const messages=[{role:'system',content:(system?system+'\\n\\n':'')+responseRules}];if(activeFlow==='learn')messages.push({role:'system',content:'最高优先级输出约束：你是直接面对法语学习者的教师。你的回复只能包含可展示的法语教学内容。绝不输出思维链、内部推理、草稿、拟稿过程、对用户指令的复述、字数统计或关于回答格式的自我说明。禁止出现“首先，用户要求”“我的回应需要”“草拟回应”“检查字数”“最终回应结构”等元文本。直接给出完整教学答案；如果不能完成，也只简短说明具体缺少的信息。'});const context=conversationHistory.slice(-12);messages.push(...context.map((m,i)=>i===context.length-1&&m.role==='user'?{...m,content:'/no_think\\n'+m.content}:m));// 保留最近 12 条消息作为上下文。
 const res=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen2.5:3b',messages,stream:false,think:false,options:{temperature:0.2,num_ctx:4096,num_predict:1200}})});if(!res.ok){let detail='';try{detail=(await res.json()).error||''}catch{}throw new Error('Ollama 返回 HTTP '+res.status+(detail?'：'+detail:''))}const data=await res.json();const rawContent=typeof data.message?.content==='string'?data.message.content:'';let reply=rawContent;let thinking=typeof data.message?.thinking==='string'?data.message.thinking.trim():'';const embedded=[...rawContent.matchAll(/<think>([\s\S]*?)<\/think>/gi)].map(m=>m[1].trim()).filter(Boolean);if(embedded.length)thinking=[thinking,...embedded].filter(Boolean).join('\\n\\n');if(reply.includes('</think>')&&!reply.includes('<think>'))reply=reply.slice(reply.lastIndexOf('</think>')+'</think>'.length);reply=reply.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/^\\s*<think>[\\s\\S]*$/i,'').trim();if(!reply){const notice=thinking?'本轮模型只返回了思考内容，没有生成最终答案。可以重试，或更换非推理型模型。':'模型没有返回可显示的答案。';addAssistantResponse(notice,thinking);throw new Error(notice)}const skillAudit=activeFlow==='learn'?window.WordMeaningSkill.auditResponse(reply):null;if(activeLearning&&skillAudit)activeLearning.wordMeaningAudit=skillAudit;addAssistantResponse(reply,thinking);if(activeLearning&&activeFlow){if(activeFlow==='learn')activeLearning.steps[0]=true;if(activeFlow==='exercise'){activeLearning.steps[1]=true;awaitingAnswer=true}if(activeFlow==='check'){activeLearning.steps[3]=true;$('reflectionFields').hidden=false;addMessage('【下一步：请进行学习自评】请回到学习区的“学习后·自我监控与策略评价”，选择你目前的掌握信心，以及本次策略对你的帮助程度。完成后点击“④ 评价与下一轮规划”。我会结合你的句子表现和自评，判断目标是否达成，并安排下一轮针对性训练与间隔复习。','assistant');}if(activeFlow==='review'){activeLearning.steps[4]=true;activeLearning.nextPlan=reply;activeLearning.evaluatedAt=new Date().toLocaleString()}saveLearning()}activeFlow=null;conversationHistory.push({role:'assistant',content:reply});if(conversationHistory.length>20)conversationHistory=conversationHistory.slice(-20);status('本机模型响应成功。'+(thinking?'思考过程已收起，可按需展开。':'')+(skillAudit?(skillAudit.valid?'词义分析 Skill 结构检查通过。':'词义分析 Skill 结构不完整：'+skillAudit.missingSections.join('、')+'。请人工检查本轮输出。'):''));log(message,'成功')}catch(e){const msg='请求失败：'+explainNetworkError(e);addMessage(msg,'assistant');status(msg);log(message,'失败：'+e.message);activeFlow=null}finally{$('sendBtn').disabled=false;$('sendBtn').textContent='发送'}}
 async function recommendThemeWords(){
- const theme=$('themeInput').value.trim();if(!theme){status('请先输入一个主题，例如：环境保护。');$('themeInput').focus();return}
+ const theme=$('themeInput').value.trim();if(window.SkillRegistry&&!window.SkillRegistry.isEnabled('theme-vocabulary-recommendation')){status('主题词汇推荐 Skill 已停用。请在 Skill 管理中重新启用。');return}if(!theme){status('请先输入一个主题，例如：环境保护。');$('themeInput').focus();return}
  const btn=$('recommendThemeBtn');btn.disabled=true;btn.textContent='正在整理主题词汇…';$('themeRecommendations').innerHTML='';status('正在根据主题和难度生成词汇推荐…');
  const level=$('themeLevel').value,count=Number($('themeCount').value);
  const instruction=window.ThemeVocabularySkill.buildInstruction(theme,level,count);
@@ -154,7 +201,7 @@ exercise:w=>'请基于刚才讲解的词汇「'+w+'」设计一个小练习。�
 check:w=>'请批改我刚才提交的练习答案，并结合本次目标词「'+w+'」进行反馈：判断是否准确、指出具体问题及原因、给出更自然的修改版本，并简要解释。若我尚未提交答案，请先提醒我提交。',
 review:w=>'请根据本次对话中目标词「'+w+'」的讲解、练习答案和批改表现，结合学习者的自我评价进行完整的元认知评价。学习前熟悉程度：'+(activeLearning?.priorKnowledge||'未记录')+'；学习目标：'+(activeLearning?.goal||'未记录')+'；采用策略：'+(activeLearning?.strategy||'未记录')+'；自评掌握信心：'+$('selfConfidence').value+'；自评策略效果：'+$('strategyEffect').value+'。请比较学习者自评与练习表现，指出可能的差距；判断目标是否达成（证据不足时明确说明）；明确判断本次目标达成情况及证据；指出学习者的优势、具体薄弱点；评价所选策略是否有效以及理由；提出下一轮学习目标、具体训练任务和可执行的间隔复习安排（当天、次日、3天后），并给出一个主动回忆问题。若信息不足，明确说明，不得臆测。不要把主观信心直接等同于掌握度。'
 };
-document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&(!activeLearning||activeLearning.word.toLowerCase()!==word.toLowerCase())){status('请先点击「讲解词汇」，为当前词汇建立学习会话。');return}if(btn.dataset.flow==='exercise'&&!activeLearning.steps[0]){status('请先完成当前词汇讲解，再生成练习。');return}if(btn.dataset.flow==='check'&&!activeLearning.answer){status('请先完成练习并在对话框提交答案，再进行批改。');return}if(btn.dataset.flow==='review'&&!activeLearning.steps[3]){status('请先完成练习批改，并填写学习后自评，再进行学习评价与下一轮规划。');return}if(btn.dataset.flow==='learn'){$('reflectionFields').hidden=true;activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:$('priorKnowledge').value,goal:$('learningGoal').value,strategy:$('learningStrategy').value,steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
+document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&(!activeLearning||activeLearning.word.toLowerCase()!==word.toLowerCase())){status('请先点击「讲解词汇」，为当前词汇建立学习会话。');return}if(btn.dataset.flow==='exercise'&&!activeLearning.steps[0]){status('请先完成当前词汇讲解，再生成练习。');return}if(btn.dataset.flow==='check'&&!activeLearning.answer){status('请先完成练习并在对话框提交答案，再进行批改。');return}if(btn.dataset.flow==='review'&&!activeLearning.steps[3]){status('请先完成练习批改，并填写学习后自评，再进行学习评价与下一轮规划。');return}if(btn.dataset.flow==='learn'&&window.SkillRegistry&&!window.SkillRegistry.isEnabled('word-meaning-analysis')){status('法语词义分析 Skill 已停用。请在 Skill 管理中重新启用。');return}if(btn.dataset.flow==='learn'){$('reflectionFields').hidden=true;activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:$('priorKnowledge').value,goal:$('learningGoal').value,strategy:$('learningStrategy').value,steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
 
 const benchmarkTasks=[
 {title:'基础词汇释义',prompt:'你是一名法语词汇教师。请解释法语单词 incontournable。给出准确的中文核心释义、常见使用语境、一个自然的法语例句及中文翻译，并指出一个容易混淆的近义词及区别。回答控制在150个汉字以内。'},
@@ -215,7 +262,7 @@ $('refreshBenchmarkModels').onclick=loadBenchmarkModels;
 $('runBenchmark').onclick=runBenchmark;
 
 $('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});function updateDashboard(){const latest=learningRecords.length?learningRecords[learningRecords.length-1]:null;const steps=latest?.steps||[];const done=steps.filter(Boolean).length;$('dashboardCount').textContent=done+' / 5';$('dashboardBar').style.width=Math.round(done/5*100)+'%';$('dashboardWord').textContent=latest?'当前词汇：'+latest.word+' · '+(latest.date||''):'开始一次词汇学习，五福会帮你记录进度。';$('dashboardStrategy').textContent=latest?.strategy||'尚未选择';const stages=[['plan',!!(latest&&latest.priorKnowledge&&latest.goal&&latest.strategy)],['execute',!!(steps[0]&&steps[1])],['monitor',!!(steps[2]&&steps[3])],['evaluate',!!steps[4]]];stages.forEach(([name,complete])=>{const el=document.querySelector('[data-stage="'+name+'"]');if(!el)return;el.classList.toggle('complete',complete);el.querySelector('em').textContent=complete?'已完成':(latest?'进行中':'待开始')})}
-renderRecords();renderLearningRecords();updateDashboard();
+renderRecords();renderLearningRecords();renderSkillManager();updateDashboard();
 </script>
 </body>
 </html>
