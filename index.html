@@ -83,7 +83,7 @@ check:w=>'请批改我刚才提交的练习答案，并结合本次目标词「'
 review:w=>'请根据本次对话中目标词「'+w+'」的讲解和练习表现，给出针对性的复习建议，并设计一个简短的主动回忆问题。不要重复整段词汇讲解。'
 };
 document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&!conversationHistory.length){status('请先点击「讲解词汇」，建立本次学习上下文。');return}if(btn.dataset.flow==='learn'){activeLearning={word,date:new Date().toLocaleDateString(),steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
-$('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();
+$('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();renderLearningRecords();
 </script>
 </body>
 </html>
