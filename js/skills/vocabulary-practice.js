@@ -7,8 +7,8 @@
 
   function normalizeAnswer(value) {
     return String(value || '').normalize('NFC').toLocaleLowerCase()
-      .replace(/[\\s\\u00a0]+/g, ' ')
-      .replace(/^[\\s.,;:!?¿¡«»"“”'’()\\[\\]{}]+|[\\s.,;:!?¿¡«»"“”'’()\\[\\]{}]+$/g, '')
+      .replace(/[\s\u00a0]+/g, ' ')
+      .replace(/^[\s.,;:!?¿¡«»"“”'’()\[\]{}]+|[\s.,;:!?¿¡«»"“”'’()\[\]{}]+$/g, '')
       .trim();
   }
 
@@ -23,15 +23,15 @@
       '只输出合法 JSON 对象，字段严格为 question、explanation、skill。question 是法语题面；explanation 用中文说明语境线索和答案依据，但不要把答案写入题面；skill 用简短中文说明本题考查的能力。',
       '不要输出答案字段、选项、第二道题、Markdown 或额外解释。若无法构造可靠题目，应返回 {"error":"无法为该词构造可靠的单空练习"}。',
       '质量要求：题目语境应足以支持目标词；避免歧义、冷僻背景知识和不自然搭配；不确定时不要编造。'
-    ].join('\\n');
+    ].join('\n');
   }
 
   function parseAndValidate(raw, targetWord) {
     const target = String(targetWord || '').trim();
     if (!target) throw new Error('缺少练习目标词。');
     let text = String(raw || '').trim()
-      .replace(/^\\s*```(?:json)?\\s*/i, '')
-      .replace(/\\s*```\\s*$/i, '');
+      .replace(/^\s*```(?:json)?\s*/i, '')
+      .replace(/\s*```\s*$/i, '');
     const first = text.indexOf('{');
     const last = text.lastIndexOf('}');
     if (first < 0 || last <= first) throw new Error('模型没有返回有效的练习 JSON。');
@@ -66,10 +66,10 @@
     const prefix = result.correct ? '【批改结果】✓ 正确。' : '【批改结果】✗ 暂未答对。';
     const answerBlock = result.correct
       ? '【答案核对】你的答案「' + result.answer + '」与本题目标词「' + result.expected + '」一致。'
-      : '【你的答案】' + result.answer + '\\n【本题标准答案】' + result.expected;
-    return prefix + '\\n\\n' + answerBlock +
-      '\\n\\n【语境说明】' + exercise.explanation +
-      '\\n\\n【学习监控】本题考查：' + exercise.skill +
+      : '【你的答案】' + result.answer + '\n【本题标准答案】' + result.expected;
+    return prefix + '\n\n' + answerBlock +
+      '\n\n【语境说明】' + exercise.explanation +
+      '\n\n【学习监控】本题考查：' + exercise.skill +
       '。请判断自己遇到的困难属于词义理解、搭配选择还是语境判断，并据此决定是否需要再次练习。';
   }
 
