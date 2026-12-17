@@ -45,6 +45,16 @@
 <div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="secondary" id="clearChat">清空当前对话</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
 <aside>
 <section class="panel"><h2>Ollama 本机直连</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">模型名称</label><input id="model" value="qwen3:4b"></div><p class="hint">地址保持为 http://localhost:11434，模型保持为 qwen3:4b。先点击「检测连接」；检测成功后即可在左侧发送法语单词。若浏览器拦截本地网络请求，我们再处理 Ollama 的来源授权。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
+<section class="panel" style="margin-top:18px" id="benchmarkPanel">
+<h2>模型性能测试</h2>
+<p class="hint">从 Ollama 自动读取已安装模型。选择两个模型后，使用相同任务依次测试；结果包含完整响应耗时、模型生成速度和回答内容。测试按顺序执行，避免两个模型同时占用内存。</p>
+<div class="field"><label for="benchmarkModelA">模型 A</label><select id="benchmarkModelA"><option value="qwen2.5:3b">qwen2.5:3b</option></select></div>
+<div class="field"><label for="benchmarkModelB">模型 B</label><select id="benchmarkModelB"><option value="qwen3:4b">qwen3:4b</option></select></div>
+<div class="actions"><button class="secondary" id="refreshBenchmarkModels">读取本机模型</button><button id="runBenchmark">开始对比测试</button></div>
+<div id="benchmarkStatus" class="status" style="margin-top:10px">先读取模型列表，再开始测试。建议关闭其他占用显存/内存的模型任务。</div>
+<div id="benchmarkResults" style="display:grid;gap:12px;margin-top:12px"></div>
+<p class="hint">说明：生成速度按 Ollama 返回的 eval_count ÷ eval_duration 计算；完整耗时由浏览器记录。质量暂不由模型自评打分，保留原始回答供人工按准确性、自然度和教学有效性比较。</p>
+</section>
 <section class="panel" style="margin-top:18px"><h2>System Prompt</h2><div class="field"><label for="systemPrompt">当前系统提示词</label><textarea id="systemPrompt" placeholder="粘贴 LEXIQUE AI System Prompt…"></textarea></div><div class="actions"><button id="savePrompt">保存 Prompt</button><button class="secondary" id="clearPrompt">清空</button></div><p class="hint">Prompt 仅保存在当前浏览器。发送请求时会作为 system 消息传给 Qwen3:4b。</p></section>
 <section class="panel records"><h2>词汇学习记录</h2><div id="learningRecords"><p class="hint">完成词汇学习后，这里会保存本地学习进度。</p></div></section>
 <section class="panel records"><h2>测试记录</h2><div id="records"><p class="hint">尚无测试记录。</p></div><div class="actions"><button class="secondary" id="clearRecords">清空记录</button></div></section>
@@ -110,6 +120,65 @@ check:w=>'请批改我刚才提交的练习答案，并结合本次目标词「'
 review:w=>'请根据本次对话中目标词「'+w+'」的讲解和练习表现，结合学习者的自我评价进行反思反馈。学习前熟悉程度：'+(activeLearning?.priorKnowledge||'未记录')+'；学习目标：'+(activeLearning?.goal||'未记录')+'；采用策略：'+(activeLearning?.strategy||'未记录')+'；自评掌握信心：'+$('selfConfidence').value+'；自评策略效果：'+$('strategyEffect').value+'。请比较学习者自评与练习表现，指出可能的差距；判断目标是否达成（证据不足时明确说明）；提出下一步策略调整和具体复习建议，并给出一个主动回忆问题。不要把主观信心直接等同于掌握度。'
 };
 document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&(!activeLearning||activeLearning.word.toLowerCase()!==word.toLowerCase())){status('请先点击「讲解词汇」，为当前词汇建立学习会话。');return}if(btn.dataset.flow==='exercise'&&!activeLearning.steps[0]){status('请先完成当前词汇讲解，再生成练习。');return}if(btn.dataset.flow==='check'&&!activeLearning.answer){status('请先完成练习并在对话框提交答案，再进行批改。');return}if(btn.dataset.flow==='review'&&!activeLearning.steps[3]){status('请先完成练习批改，再进行学习反思与复习规划。');return}if(btn.dataset.flow==='learn'){activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:$('priorKnowledge').value,goal:$('learningGoal').value,strategy:$('learningStrategy').value,steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
+
+const benchmarkTasks=[
+{title:'基础词汇释义',prompt:'你是一名法语词汇教师。请解释法语单词 incontournable。给出准确的中文核心释义、常见使用语境、一个自然的法语例句及中文翻译，并指出一个容易混淆的近义词及区别。回答控制在150个汉字以内。'},
+{title:'语境推断引导',prompt:'请引导学习者通过语境推断 prépondérant 的意思。语境：Dans cette décision, les considérations économiques ont joué un rôle prépondérant. 不要一开始直接公布答案。先提出一个简短、有效的引导问题，再根据句中线索解释推断过程，最后给出准确中文释义。控制在180字以内。'},
+{title:'元认知策略支持',prompt:'一名法语B2学习者表示：我认识 incontournable 的大概意思，但在写作中经常想不起来，也不确定什么时候使用。本次目标是能在DALF C1论述中自然使用。请帮助学习者选择一种最合适的词汇学习策略，说明选择理由，并安排一个不超过5分钟的具体练习。回答简洁、可执行。'}
+];
+function setBenchmarkStatus(t){$('benchmarkStatus').textContent=t}
+async function loadBenchmarkModels(){
+ const btn=$('refreshBenchmarkModels');btn.disabled=true;setBenchmarkStatus('正在读取 Ollama 模型列表…');
+ try{
+  const res=await localFetch(baseUrl()+'/api/tags');if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json(),names=(data.models||[]).map(m=>m.name).filter(Boolean);
+  if(!names.length)throw new Error('Ollama 已连接，但没有检测到已安装模型。');
+  for(const id of ['benchmarkModelA','benchmarkModelB']){
+   const select=$(id),old=select.value;select.innerHTML='';
+   names.forEach(name=>{const op=document.createElement('option');op.value=name;op.textContent=name;select.appendChild(op)});
+   if(names.includes(old))select.value=old;
+  }
+  if(names.includes('qwen2.5:3b'))$('benchmarkModelA').value='qwen2.5:3b';
+  if(names.includes('qwen3:4b'))$('benchmarkModelB').value='qwen3:4b';
+  setBenchmarkStatus('已读取 '+names.length+' 个模型：'+names.join('、'));
+ }catch(e){setBenchmarkStatus('读取失败：'+explainNetworkError(e))}
+ finally{btn.disabled=false}
+}
+function addBenchmarkCard(parent,model,task,result){
+ const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdfb';
+ const heading=document.createElement('strong');heading.textContent=model+' · '+task.title;heading.style.cssText='font-size:13px;display:block;margin-bottom:7px';
+ const metrics=document.createElement('div');metrics.className='hint';metrics.textContent='完整耗时：'+result.elapsed.toFixed(2)+' 秒　|　生成速度：'+(result.tokensPerSecond?result.tokensPerSecond.toFixed(1)+' tokens/s':'暂无数据')+'　|　输出 token：'+(result.evalCount??'—')+'　|　加载耗时：'+(result.loadSeconds!=null?result.loadSeconds.toFixed(2)+' 秒':'—');
+ const answer=document.createElement('pre');answer.textContent=result.answer;answer.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 inherit;margin:10px 0 0;color:#294438';
+ card.append(heading,metrics,answer);parent.appendChild(card);
+}
+async function runBenchmark(){
+ const a=$('benchmarkModelA').value,b=$('benchmarkModelB').value;
+ if(!a||!b){setBenchmarkStatus('请先读取模型列表并选择两个模型。');return}
+ if(a===b){setBenchmarkStatus('请选择两个不同的模型进行对比。');return}
+ const btn=$('runBenchmark');btn.disabled=true;$('refreshBenchmarkModels').disabled=true;$('benchmarkResults').innerHTML='';
+ const total=benchmarkTasks.length*2;let completed=0;
+ try{
+  for(const model of [a,b]){
+   const group=document.createElement('div');group.style.cssText='border:1px solid var(--line);border-radius:14px;padding:12px';
+   const title=document.createElement('h3');title.textContent='模型：'+model;title.style.cssText='font-size:14px;margin:0 0 10px';group.appendChild(title);$('benchmarkResults').appendChild(group);
+   for(const task of benchmarkTasks){
+    setBenchmarkStatus('正在测试 '+model+'：'+task.title+'（'+(++completed)+'/'+total+'）');
+    const started=performance.now();
+    const res=await localFetch(baseUrl()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'你是专业、严谨的法语词汇教师。只输出最终教学答案，不展示思考过程，不复述指令。'},{role:'user',content:task.prompt}],stream:false,think:false,options:{temperature:0,num_ctx:4096,num_predict:400}})});
+    if(!res.ok){let detail='';try{detail=(await res.json()).error||''}catch{}throw new Error(model+' / '+task.title+' 请求失败：HTTP '+res.status+' '+detail)}
+    const data=await res.json(),elapsed=(performance.now()-started)/1000;
+    const answer=(data.message?.content||'').trim()||'模型没有返回可显示的答案。';
+    const evalSeconds=Number(data.eval_duration)/1e9;
+    addBenchmarkCard(group,model,task,{elapsed,answer,evalCount:data.eval_count,tokensPerSecond:evalSeconds>0?Number(data.eval_count)/evalSeconds:null,loadSeconds:Number.isFinite(Number(data.load_duration))?Number(data.load_duration)/1e9:null});
+   }
+  }
+  setBenchmarkStatus('对比测试完成。请逐项比较回答准确性、法语自然度、策略引导质量；速度指标已显示在各测试结果上。');
+ }catch(e){setBenchmarkStatus('测试中断：'+e.message)}
+ finally{btn.disabled=false;$('refreshBenchmarkModels').disabled=false}
+}
+$('refreshBenchmarkModels').onclick=loadBenchmarkModels;
+$('runBenchmark').onclick=runBenchmark;
+
 $('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();renderLearningRecords();
 </script>
 </body>
