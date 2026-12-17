@@ -51,7 +51,7 @@
 <div id="skillManagerList" style="display:grid;gap:10px"></div>
 <div id="skillDocumentViewer" hidden style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8faf8">
 <div class="actions" style="justify-content:space-between;align-items:center"><strong id="skillDocumentTitle">Skill 文档</strong><button type="button" class="secondary" id="closeSkillDocument">关闭文档</button></div>
-<pre id="skillDocumentContent" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;font:12px/1.65 inherit;margin:10px 0 0"></pre>
+<pre id="skillDocumentContent" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;font:12px/1.65 sans-serif;margin:10px 0 0"></pre>
 </div>
 <div id="skillManagerStatus" class="status" style="margin-top:10px">Skill 状态已就绪。</div>
 </section>
@@ -103,7 +103,7 @@ function renderSkillManager(){
   const toggleLabel=document.createElement('label');toggleLabel.style.cssText='display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap';
   const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=skill.enabled;toggle.setAttribute('aria-label','启用'+skill.name);
   toggle.addEventListener('change',()=>{window.SkillRegistry.setEnabled(skill.id,toggle.checked);$('skillManagerStatus').textContent=skill.name+(toggle.checked?'已启用。':'已停用。');});
-  toggleLabel.append(toggle,document.createTextNode(skill.enabled?'已启用':'已停用'));top.append(info,toggleLabel);
+  const stateText=document.createTextNode(skill.enabled?'已启用':'已停用');toggle.addEventListener('change',()=>{stateText.textContent=toggle.checked?'已启用':'已停用'});toggleLabel.append(toggle,stateText);top.append(info,toggleLabel);
   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
   const docBtn=document.createElement('button');docBtn.type='button';docBtn.className='secondary';docBtn.textContent='查看 SKILL.md';
   docBtn.addEventListener('click',async()=>{
