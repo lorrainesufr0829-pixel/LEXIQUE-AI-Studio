@@ -14,13 +14,22 @@
 <header><div class="brand"><div class="mark">文</div><div><h1>LEXIQUE AI Studio</h1><p>法语词汇学习智能体 · 原型测试工作台</p></div></div><span class="tag">本地模型 · Qwen3:4b</span></header>
 <main>
 <section class="panel chat"><h2>对话测试</h2>
-<div class="actions" style="margin:0 0 14px">
-<button class="secondary taskBtn" data-task="vocab">词汇讲解</button>
-<button class="secondary taskBtn" data-task="plan">学习规划</button>
-<button class="secondary taskBtn" data-task="monitor">学习监控</button>
-<button class="secondary taskBtn" data-task="feedback">学习反馈</button>
+<div style="background:#f5f8f5;border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 14px">
+<strong style="font-size:13px">词汇学习流程</strong>
+<p class="hint" style="margin:5px 0 9px">从一个单词开始，依次完成讲解、练习、批改和复习。每一步都会接续当前对话。</p>
+<div class="field" style="margin-bottom:9px"><label for="learningWord">本次学习词汇</label><input id="learningWord" placeholder="例如：incontournable"></div>
+<div class="actions" style="margin-top:0">
+<button class="taskFlowBtn" data-flow="learn">① 讲解词汇</button>
+<button class="secondary taskFlowBtn" data-flow="exercise">② 生成练习</button>
+<button class="secondary taskFlowBtn" data-flow="check">③ 批改答案</button>
+<button class="secondary taskFlowBtn" data-flow="review">④ 复习建议</button>
 </div>
-<p class="hint" style="margin:0 0 12px">点击功能入口会自动填入任务指令，你可以修改后再发送。</p>
+</div>
+<div class="actions" style="margin:0 0 8px">
+<button class="secondary taskBtn" data-task="plan">学习规划</button>
+<button class="secondary taskBtn" data-task="monitor">进度检查</button>
+</div>
+<p class="hint" style="margin:0 0 12px">流程按钮会直接发送任务；练习后请在下方输入框提交你的答案，再点击「批改答案」。</p>
 <div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="secondary" id="clearChat">清空当前对话</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
 <aside>
 <section class="panel"><h2>Ollama 本机直连</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">模型名称</label><input id="model" value="qwen3:4b"></div><p class="hint">地址保持为 http://localhost:11434，模型保持为 qwen3:4b。先点击「检测连接」；检测成功后即可在左侧发送法语单词。若浏览器拦截本地网络请求，我们再处理 Ollama 的来源授权。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
@@ -57,12 +66,18 @@ $('sendBtn').disabled=true;$('sendBtn').textContent='生成中…';status('正�
 try{const system=$('systemPrompt').value.trim();const messages=[];if(system)messages.push({role:'system',content:system});const context=conversationHistory.slice(-12);messages.push(...context.map((m,i)=>i===context.length-1&&m.role==='user'?{...m,content:'/no_think\n'+m.content}:m));// 保留最近 12 条消息作为上下文。
 const res=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen3:4b',messages,stream:false,think:false,options:{temperature:0.3,num_ctx:4096,num_predict:512}})});if(!res.ok){let detail='';try{detail=(await res.json()).error||''}catch{}throw new Error('Ollama 返回 HTTP '+res.status+(detail?'：'+detail:''))}const data=await res.json();const rawContent=typeof data.message?.content==='string'?data.message.content:'';let reply=rawContent;if(reply.includes('</think>')&&!reply.includes('<think>'))reply=reply.slice(reply.lastIndexOf('</think>')+'</think>'.length);reply=reply.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/^\s*<think>[\s\S]*$/i,'').trim();const thinking=typeof data.message?.thinking==='string'?data.message.thinking.trim():'';if(!reply)throw new Error(thinking?'模型本次只返回了 Thinking 内容，没有生成最终答案。请尝试关闭模型思考模式，或改用指令型模型。':'模型没有返回可显示的答案。');addMessage(reply,'assistant');conversationHistory.push({role:'assistant',content:reply});if(conversationHistory.length>20)conversationHistory=conversationHistory.slice(-20);status('本机模型响应成功。'+(thinking?'（已忽略模型单独返回的 Thinking 内容）':''));log(message,'成功')}catch(e){const msg='请求失败：'+explainNetworkError(e);addMessage(msg,'assistant');status(msg);log(message,'失败：'+e.message)}finally{$('sendBtn').disabled=false;$('sendBtn').textContent='发送'}}
 const taskPrompts={
-vocab:'请讲解法语词汇「incontournable」。请按以下结构简洁回答：词性与核心中文释义、常见搭配、两个自然的法语例句及中文翻译、一个使用提醒。不要展示思考过程。',
 plan:'请为一名法语 B2 水平、目标 DALF C1 的学习者安排今天 15 分钟的词汇学习任务。列出学习目标、具体步骤、完成标准。任务要可执行，不要泛泛而谈。',
 monitor:'请作为法语词汇学习助手，检查学习者的学习进度。先询问今天计划学习的词汇数量、实际完成数量和仍不熟悉的词汇；根据回答判断完成情况，并指出下一步。',
 feedback:'请作为法语词汇学习助手，针对学习者的法语词汇练习提供反馈。指出答案中的具体错误、解释原因、给出正确表达，并提出一项针对性的复习建议。'
 };
 document.querySelectorAll('.taskBtn').forEach(btn=>btn.addEventListener('click',()=>{$('promptInput').value=taskPrompts[btn.dataset.task]||'';$('promptInput').focus();status('已填入任务指令。检查后点击发送即可。')}));
+const flowPrompts={
+learn:w=>'请开始本次法语词汇学习，目标词是「'+w+'」。请用适合 B2–C1 学习者的方式讲解：词性、准确中文释义、语义细微差别、常见搭配、两个自然例句及中文翻译。最后用一句话提示最容易出现的误用。内容清晰、简洁，不展示思考过程。',
+exercise:w=>'请基于刚才讲解的词汇「'+w+'」设计一个小练习。只出一道题，要求学习者在自然语境中使用该词，暂时不要给答案。等待学习者作答。',
+check:w=>'请批改我刚才提交的练习答案，并结合本次目标词「'+w+'」进行反馈：判断是否准确、指出具体问题及原因、给出更自然的修改版本，并简要解释。若我尚未提交答案，请先提醒我提交。',
+review:w=>'请根据本次对话中目标词「'+w+'」的讲解和练习表现，给出针对性的复习建议，并设计一个简短的主动回忆问题。不要重复整段词汇讲解。'
+};
+document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&!conversationHistory.length){status('请先点击「讲解词汇」，建立本次学习上下文。');return}$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
 $('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();
 </script>
 </body>
