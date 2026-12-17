@@ -36,7 +36,7 @@
     .replace(/[^a-z0-9]+/g, " ").trim();
 
   const isEnvironmentTheme = theme =>
-    /环境|生态|气候|自然资源|environment|écolog|climat|protection de la nature/i.test(theme);
+    /环境|生态|气候|自然资源|environment|environnement|écolog|climat|protection de la nature/i.test(theme);
 
   function buildInstruction(theme, level, count) {
     const environmentMode = isEnvironmentTheme(theme);
