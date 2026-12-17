@@ -46,7 +46,9 @@
     if ((question.match(/______/g) || []).length !== 1 || question.replace(/______/g, '').includes('______')) {
       throw new Error('练习题必须且只能包含一个 ______ 空格。');
     }
-    if (normalizeAnswer(question).includes(normalizeAnswer(target))) {
+    const normalizedQuestion = ' ' + normalizeAnswer(question) + ' ';
+    const normalizedTarget = ' ' + normalizeAnswer(target) + ' ';
+    if (normalizedQuestion.includes(normalizedTarget)) {
       throw new Error('题面提前出现了目标词，已拒绝这道练习。');
     }
     if (!/[.!?…]$/.test(question)) throw new Error('题面不是完整句子，请重试。');
