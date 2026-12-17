@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `theme-vocabulary-recommendation` | 主题词汇推荐 | `js/skills/theme-vocabulary.js` | [SKILL.md](./theme-vocabulary-recommendation/SKILL.md) |
 | `word-meaning-analysis` | 法语词义分析与辨析 | `js/skills/word-meaning-analysis.js` | [SKILL.md](./word-meaning-analysis/SKILL.md) |
+| `vocabulary-practice-feedback` | 法语词汇练习生成与反馈 | `js/skills/vocabulary-practice.js` | [SKILL.md](./vocabulary-practice-feedback/SKILL.md) |
 
 ## 统一约定
 - 每个 Skill 独立维护 ID、版本、职责、输入、输出、流程、质量标准、测试用例和已知限制。

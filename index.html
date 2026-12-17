@@ -74,6 +74,7 @@
 <div class="footer">LEXIQUE AI Studio · Ollama 本机直连版 · 独立论文原型测试环境。不连接正式 LEXIQUE 网站、Supabase 或正式用户数据。</div>
 <script src="./js/skills/theme-vocabulary.js"></script>
 <script src="./js/skills/word-meaning-analysis.js"></script>
+<script src="./js/skills/vocabulary-practice.js"></script>
 <script src="./js/skills/registry.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -118,6 +119,11 @@ function renderSkillManager(){
     $('themeInput').value="La protection de l'environnement";$('themeLevel').value='B2–C1';$('themeCount').value='10';$('themeInput').scrollIntoView({behavior:'smooth',block:'center'});recommendThemeWords();
    }else if(skill.id==='word-meaning-analysis'){
     $('learningWord').value='incontournable';$('learningWord').scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('.taskFlowBtn[data-flow="learn"]').click();
+   }else if(skill.id==='vocabulary-practice-feedback'){
+    const word='incontournable';$('learningWord').value=word;
+    activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:'理解意思，但不会使用',goal:'掌握常见搭配并能造句',strategy:'搭配记忆与例句仿写',steps:[true,false,false,false,false],answer:''};
+    learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning();
+    $('learningWord').scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('.taskFlowBtn[data-flow="exercise"]').click();
    }
    $('skillManagerStatus').textContent='已启动 '+skill.name+' 快速测试，请检查输出。';
   });
@@ -146,30 +152,22 @@ $('sendBtn').disabled=true;$('sendBtn').textContent='生成中…';status('正�
 try{
 if(activeFlow==='exercise'&&activeLearning){
  const target=activeLearning.word;
- const exercisePrompt='为法语学习者设计一道单空填空题，训练目标词「'+target+'」。只输出 JSON：{"question":"一条自然、语法正确的法语句子，目标词位置用 ______ 表示；不得在题目中出现目标词或答案","explanation":"用中文简要解释该语境为什么需要这个词，不能直接在题目中泄露答案","skill":"本题考查的语义或搭配能力"}。硬性要求：题目只能有一个空；必须能够原样填入目标词「'+target+'」且语法正确；expectedAnswer 固定为目标词本身，不要改写或变形；不要提供答案、选项或第二道题。';
+ const exercisePrompt=window.VocabularyPracticeSkill.buildInstruction({word:target,level:'B2–C1',priorKnowledge:activeLearning.priorKnowledge,goal:activeLearning.goal,strategy:activeLearning.strategy});
  const exRes=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen2.5:3b',messages:[{role:'system',content:'你是严谨的法语教师。只输出合法 JSON，不输出思考过程或 Markdown。'},{role:'user',content:'/no_think\n'+exercisePrompt}],format:'json',stream:false,think:false,options:{temperature:0.1,num_ctx:4096,num_predict:500}})});
  if(!exRes.ok)throw new Error('练习生成失败：HTTP '+exRes.status);
- const exData=await exRes.json();let exRaw=String(exData.message?.content||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
- const exMatch=exRaw.match(/\{[\s\S]*\}/);if(!exMatch)throw new Error('模型没有返回有效的练习 JSON，请重试。');
- const generated=JSON.parse(exMatch[0]);
- if(typeof generated.question!=='string'||!generated.question.includes('______'))throw new Error('练习题必须包含且只包含一个 ______ 空格，请重试。');
- if((generated.question.match(/______/g)||[]).length!==1)throw new Error('练习题空格数量不正确，请重试。');
- if(normalizeAnswer(generated.question).includes(normalizeAnswer(target)))throw new Error('模型在题目中提前显示了目标词，本次练习未采用，请重试。');
- activeLearning.exercise={question:generated.question,expectedAnswer:target,explanation:String(generated.explanation||'请结合句子语境判断目标词的语义和搭配。'),skill:String(generated.skill||'语境辨析')};
+ const exData=await exRes.json();const exRaw=String(exData.message?.content||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+ activeLearning.exercise=window.VocabularyPracticeSkill.parseAndValidate(exRaw,target);
  activeLearning.answer='';activeLearning.steps[1]=true;awaitingAnswer=true;saveLearning();
- const learnerPrompt='【练习任务】\n'+generated.question+'\n\n请在空格处填入本次学习的目标词。暂时不要查看词典，直接提交你的答案。';
+ const learnerPrompt='【练习任务】\n'+activeLearning.exercise.question+'\n\n请在空格处填入本次学习的目标词。暂时不要查看词典，直接提交你的答案。';
  addAssistantResponse(learnerPrompt);conversationHistory.push({role:'assistant',content:learnerPrompt});if(conversationHistory.length>20)conversationHistory=conversationHistory.slice(-20);
  activeFlow=null;status('练习已生成。标准答案已单独保存，提交答案后将按本题答案依据进行核对。');log('生成练习：'+target,'成功');return;
 }
 if(activeFlow==='check'&&activeLearning?.exercise){
- const expected=activeLearning.exercise.expectedAnswer;
- const accepted=[expected,...(activeLearning.exercise.acceptedAnswers||[])].map(normalizeAnswer);
- const correct=accepted.includes(normalizeAnswer(activeLearning.answer));
- const feedback=correct
-  ?'【批改结果】✓ 正确。\n\n【答案核对】你的答案「'+activeLearning.answer+'」与本题目标词「'+expected+'」一致。\n\n【语境说明】'+activeLearning.exercise.explanation+'\n\n【学习监控】本题考查：'+activeLearning.exercise.skill+'。请继续完成下方自我评价，判断自己是否能够在没有提示的情况下再次使用该词。'
-  :'【批改结果】✗ 暂未答对。\n\n【你的答案】'+activeLearning.answer+'\n【本题标准答案】'+expected+'\n\n【语境说明】'+activeLearning.exercise.explanation+'\n\n【学习监控】本题考查：'+activeLearning.exercise.skill+'。请观察句子中的语义线索，思考自己是词义判断、搭配选择还是词形使用出现了困难。';
+ const grading=window.VocabularyPracticeSkill.evaluateAnswer(activeLearning.answer,activeLearning.exercise);
+ const correct=grading.correct;
+ const feedback=window.VocabularyPracticeSkill.buildFeedback(grading,activeLearning.exercise);
  addAssistantResponse(feedback);conversationHistory.push({role:'assistant',content:feedback});if(conversationHistory.length>20)conversationHistory=conversationHistory.slice(-20);
- activeLearning.lastGrading={correct,expected,answer:activeLearning.answer,gradedAt:new Date().toISOString()};activeLearning.steps[3]=true;$('reflectionFields').hidden=false;
+ activeLearning.lastGrading={correct,expected:grading.expected,answer:activeLearning.answer,gradedAt:new Date().toISOString()};activeLearning.steps[3]=true;$('reflectionFields').hidden=false;
  addMessage('【下一步：学习者自评】请在学习区选择掌握信心和策略效果，再点击「④ 评价与下一轮规划」。','assistant');
  saveLearning();activeFlow=null;status(correct?'答案核对完成：正确。请继续完成学习自评。':'答案核对完成：未答对。已显示标准答案与语境依据，请继续完成学习自评。');log('批改练习：'+activeLearning.word,correct?'正确':'错误');return;
 }
@@ -201,7 +199,7 @@ exercise:w=>'请基于刚才讲解的词汇「'+w+'」设计一个小练习。�
 check:w=>'请批改我刚才提交的练习答案，并结合本次目标词「'+w+'」进行反馈：判断是否准确、指出具体问题及原因、给出更自然的修改版本，并简要解释。若我尚未提交答案，请先提醒我提交。',
 review:w=>'请根据本次对话中目标词「'+w+'」的讲解、练习答案和批改表现，结合学习者的自我评价进行完整的元认知评价。学习前熟悉程度：'+(activeLearning?.priorKnowledge||'未记录')+'；学习目标：'+(activeLearning?.goal||'未记录')+'；采用策略：'+(activeLearning?.strategy||'未记录')+'；自评掌握信心：'+$('selfConfidence').value+'；自评策略效果：'+$('strategyEffect').value+'。请比较学习者自评与练习表现，指出可能的差距；判断目标是否达成（证据不足时明确说明）；明确判断本次目标达成情况及证据；指出学习者的优势、具体薄弱点；评价所选策略是否有效以及理由；提出下一轮学习目标、具体训练任务和可执行的间隔复习安排（当天、次日、3天后），并给出一个主动回忆问题。若信息不足，明确说明，不得臆测。不要把主观信心直接等同于掌握度。'
 };
-document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&(!activeLearning||activeLearning.word.toLowerCase()!==word.toLowerCase())){status('请先点击「讲解词汇」，为当前词汇建立学习会话。');return}if(btn.dataset.flow==='exercise'&&!activeLearning.steps[0]){status('请先完成当前词汇讲解，再生成练习。');return}if(btn.dataset.flow==='check'&&!activeLearning.answer){status('请先完成练习并在对话框提交答案，再进行批改。');return}if(btn.dataset.flow==='review'&&!activeLearning.steps[3]){status('请先完成练习批改，并填写学习后自评，再进行学习评价与下一轮规划。');return}if(btn.dataset.flow==='learn'&&window.SkillRegistry&&!window.SkillRegistry.isEnabled('word-meaning-analysis')){status('法语词义分析 Skill 已停用。请在 Skill 管理中重新启用。');return}if(btn.dataset.flow==='learn'){$('reflectionFields').hidden=true;activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:$('priorKnowledge').value,goal:$('learningGoal').value,strategy:$('learningStrategy').value,steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
+document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{if((btn.dataset.flow==='exercise'||btn.dataset.flow==='check')&&window.SkillRegistry&&!window.SkillRegistry.isEnabled('vocabulary-practice-feedback')){status('法语词汇练习生成与反馈 Skill 已停用。请在 Skill 管理中重新启用。');return}const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&(!activeLearning||activeLearning.word.toLowerCase()!==word.toLowerCase())){status('请先点击「讲解词汇」，为当前词汇建立学习会话。');return}if(btn.dataset.flow==='exercise'&&!activeLearning.steps[0]){status('请先完成当前词汇讲解，再生成练习。');return}if(btn.dataset.flow==='check'&&!activeLearning.answer){status('请先完成练习并在对话框提交答案，再进行批改。');return}if(btn.dataset.flow==='review'&&!activeLearning.steps[3]){status('请先完成练习批改，并填写学习后自评，再进行学习评价与下一轮规划。');return}if(btn.dataset.flow==='learn'&&window.SkillRegistry&&!window.SkillRegistry.isEnabled('word-meaning-analysis')){status('法语词义分析 Skill 已停用。请在 Skill 管理中重新启用。');return}if(btn.dataset.flow==='learn'){$('reflectionFields').hidden=true;activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:$('priorKnowledge').value,goal:$('learningGoal').value,strategy:$('learningStrategy').value,steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
 
 const benchmarkTasks=[
 {title:'基础词汇释义',prompt:'你是一名法语词汇教师。请解释法语单词 incontournable。给出准确的中文核心释义、常见使用语境、一个自然的法语例句及中文翻译，并指出一个容易混淆的近义词及区别。回答控制在150个汉字以内。'},
