@@ -55,7 +55,7 @@
 </div>
 <div id="skillManagerStatus" class="status" style="margin-top:10px">Skill 状态已就绪。</div>
 </section>
-<section class="panel" id="settingsPanel"><h2>模型连接与设置</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">当前使用模型</label><select id="model"><option value="qwen2.5:3b">主模型 · qwen2.5:3b</option><option value="qwen3:4b">备用模型 · qwen3:4b</option></select></div><p class="hint">地址保持为 http://localhost:11434。默认使用 qwen2.5:3b；qwen3:4b 作为备用模型，可在上方下拉框手动切换。先点击「检测连接」；检测成功后即可在左侧发送法语单词。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
+<section class="panel" id="settingsPanel"><h2>模型连接与设置</h2><p class="hint">可选择本机 Ollama 或千问云端。云端 API Key 仅保存在 Supabase 服务器端，不会写入网页或 GitHub。</p><div class="field"><label for="connectionMode">连接方式</label><select id="connectionMode"><option value="local">本机 Ollama</option><option value="cloud">千问云端 · qwen4-max</option></select></div><div class="field" id="localEndpointField"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">当前使用模型</label><select id="model"><option value="qwen2.5:3b">本机模型 · qwen2.5:3b</option><option value="qwen3:4b">本机备用模型 · qwen3:4b</option><option value="qwen4-max">云端模型 · qwen4-max</option></select></div><div class="field" id="studioAccessTokenField" hidden><label for="studioAccessToken">Studio 访问口令</label><input id="studioAccessToken" type="password" autocomplete="off" placeholder="填写你在 Supabase 配置的独立访问口令"></div><p class="hint">使用云端模式前，需要先在 Supabase Edge Function Secrets 中设置 QIANWEN_API_KEY 和 LEXIQUE_AI_ACCESS_TOKEN；这里仅填写独立访问口令，不填写千问 API Key。模型固定为 qwen4-max，免费额度耗尽即停，不自动切换或重试付费模型。</p><div class="actions"><button id="testConnection">检测模型连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
 <section class="panel" style="margin-top:18px" id="benchmarkPanel">
 <h2>模型性能测试</h2>
 <p class="hint">从 Ollama 自动读取已安装模型。默认对比主模型 qwen2.5:3b 与备用模型 qwen3:4b。也可自行更改；使用相同任务依次测试，结果包含完整响应耗时、模型生成速度和回答内容。测试按顺序执行，避免两个模型同时占用内存。</p>
@@ -71,7 +71,7 @@
 <section class="panel records" id="recordsPanel"><h2>测试记录</h2><div id="records"><p class="hint">尚无测试记录。</p></div><div class="actions"><button class="secondary" id="clearRecords">清空记录</button></div></section>
 </aside>
 </main>
-<div class="footer">LEXIQUE AI Studio · Ollama 本机直连版 · 独立论文原型测试环境。不连接正式 LEXIQUE 网站、Supabase 或正式用户数据。</div>
+<div class="footer">LEXIQUE AI Studio · 本机 / 千问云端双连接模式 · 独立论文原型测试环境。不连接正式 LEXIQUE 网站、Supabase 或正式用户数据。</div>
 <script src="./js/skills/theme-vocabulary.js"></script>
 <script src="./js/skills/word-meaning-analysis.js"></script>
 <script src="./js/skills/vocabulary-practice.js"></script>
@@ -137,13 +137,41 @@ function addAssistantResponse(answer,thinking=''){addMessage(answer,'assistant')
 function renderRecords(){const root=$('records');root.innerHTML='';if(!records.length){root.innerHTML='<p class="hint">尚无测试记录。</p>';return}records.slice().reverse().forEach(r=>{const el=document.createElement('div');el.className='record';el.textContent=r.time+' · '+r.result+'\n'+r.input;root.appendChild(el)})}
 function log(input,result){records.push({time:new Date().toLocaleString(),input,result});write('records',JSON.stringify(records));renderRecords()}
 function baseUrl(){return $('endpoint').value.trim().replace(/\/+$/,'')}
-function localFetch(url,options={}){return fetch(url,{...options,mode:'cors',targetAddressSpace:'loopback'})}
-function explainNetworkError(e){if(e instanceof TypeError)return '浏览器无法访问本机 Ollama。请确认 Ollama 正在运行，并已允许浏览器的本地网络访问；同时检查 Ollama 是否已放行本网页来源。原始错误：'+e.message;return e.message}
-$('saveConfig').onclick=()=>{write('endpoint',baseUrl()||'http://localhost:11434');write('model',$('model').value.trim()||'qwen2.5:3b');status('本机连接设置已保存在当前浏览器。')};
+const CLOUD_FUNCTION_URL='https://uccznppecrkdbgykrucx.supabase.co/functions/v1/lexique-ai-trial';
+function localFetch(url,options={}){
+ if(read('connection-mode','local')==='cloud'){
+  const accessToken=read('studio-access-token','');
+  if(!accessToken)throw new Error('请先填写 Studio 访问口令并点击保存设置。');
+  const headers=new Headers(options.headers||{});
+  headers.set('x-studio-access-token',accessToken);
+  headers.set('x-studio-action',url.includes('/api/tags')?'tags':'chat');
+  return fetch(CLOUD_FUNCTION_URL,{...options,headers,mode:'cors'});
+ }
+ return fetch(url,{...options,mode:'cors',targetAddressSpace:'loopback'});
+}
+$('connectionMode').value=read('connection-mode','local');
+$('studioAccessToken').value=read('studio-access-token','');
+function syncConnectionFields(){
+ const cloud=$('connectionMode').value==='cloud';
+ $('localEndpointField').hidden=cloud;
+ $('studioAccessTokenField').hidden=!cloud;
+ if(cloud)$('model').value='qwen4-max';
+ else if($('model').value==='qwen4-max')$('model').value='qwen2.5:3b';
+}
+$('connectionMode').addEventListener('change',syncConnectionFields);
+syncConnectionFields();
+function explainNetworkError(e){if(e instanceof TypeError)return read('connection-mode','local')==='cloud'?'无法连接千问云端代理。请检查网络、Supabase 函数部署状态及 CORS 配置。原始错误：'+e.message:'浏览器无法访问本机 Ollama。请确认 Ollama 正在运行，并已允许浏览器的本地网络访问；同时检查 Ollama 是否已放行本网页来源。原始错误：'+e.message;return e.message}
+$('saveConfig').onclick=()=>{
+ write('connection-mode',$('connectionMode').value);
+ write('endpoint',baseUrl()||'http://localhost:11434');
+ write('model',$('model').value.trim()||($('connectionMode').value==='cloud'?'qwen4-max':'qwen2.5:3b'));
+ write('studio-access-token',$('studioAccessToken').value.trim());
+ status('连接设置已保存在当前浏览器。');
+};
 $('savePrompt').onclick=()=>{write('system-prompt',$('systemPrompt').value);status('System Prompt 已保存在当前浏览器。')};
 $('clearPrompt').onclick=()=>{$('systemPrompt').value='';write('system-prompt','');status('System Prompt 已清空。')};
 $('clearRecords').onclick=()=>{records=[];write('records','[]');renderRecords()};
-async function testConnection(){const btn=$('testConnection');btn.disabled=true;btn.textContent='检测中…';$('connectionInfo').textContent='正在读取本机模型列表…';try{const res=await localFetch(baseUrl()+'/api/tags');if(!res.ok)throw new Error('HTTP '+res.status+' '+res.statusText);const data=await res.json();const models=Array.isArray(data.models)?data.models:[];const names=models.map(m=>m.name);$('connectionInfo').textContent=names.length?'已连接 Ollama。检测到模型：'+names.join('、'):'已连接 Ollama，但暂未检测到已安装模型。';const chosen=$('model').value.trim()||'qwen2.5:3b';if(names.length&&!names.some(n=>n===chosen||n.startsWith(chosen+':')))status('连接成功，但模型列表中没有找到 '+chosen+'。请检查模型名称。');else status('Ollama 连接成功，可以开始测试。');write('endpoint',baseUrl());write('model',chosen)}catch(e){$('connectionInfo').textContent='连接检测失败。';status('连接失败：'+explainNetworkError(e))}finally{btn.disabled=false;btn.textContent='检测 Ollama 连接'}}
+async function testConnection(){const cloud=read('connection-mode','local')==='cloud';const btn=$('testConnection');btn.disabled=true;btn.textContent='检测中…';$('connectionInfo').textContent=cloud?'正在检测千问云端连接…':'正在读取本机模型列表…';try{const res=await localFetch(baseUrl()+'/api/tags');if(!res.ok)throw new Error('HTTP '+res.status+' '+res.statusText);const data=await res.json();const models=Array.isArray(data.models)?data.models:[];const names=models.map(m=>m.name);$('connectionInfo').textContent=names.length?'已连接 Ollama。检测到模型：'+names.join('、'):'已连接 Ollama，但暂未检测到已安装模型。';const chosen=$('model').value.trim()||'qwen2.5:3b';if(names.length&&!names.some(n=>n===chosen||n.startsWith(chosen+':')))status('连接成功，但模型列表中没有找到 '+chosen+'。请检查模型名称。');else status(cloud?'千问云端连接成功，可以开始学习。':'Ollama 连接成功，可以开始测试。');write('endpoint',baseUrl());write('model',chosen)}catch(e){$('connectionInfo').textContent='连接检测失败。';status('连接失败：'+explainNetworkError(e))}finally{btn.disabled=false;btn.textContent='检测 Ollama 连接'}}
 let conversationHistory=[];
 $('clearChat').onclick=()=>{conversationHistory=[];activeLearning=null;activeFlow=null;awaitingAnswer=false;$('messages').innerHTML='';addMessage('当前对话已清空。你可以重新开始词汇学习或其他任务。','assistant');status('当前对话上下文和当前学习会话已清空；已保存的学习记录与测试记录保留。')};
 function normalizeAnswer(value){return String(value||'').normalize('NFC').toLocaleLowerCase().replace(/[\s\u00a0]+/g,' ').replace(/^[\s.,;:!?¿¡«»"“”'’()\[\]{}]+|[\s.,;:!?¿¡«»"“”'’()\[\]{}]+$/g,'').trim()}
@@ -215,6 +243,7 @@ const benchmarkTasks=[
 ];
 function setBenchmarkStatus(t){$('benchmarkStatus').textContent=t}
 async function loadBenchmarkModels(){
+ if(read('connection-mode','local')==='cloud'){setBenchmarkStatus('云端模式固定使用 qwen4-max；无需读取本机模型列表。');return}
  const btn=$('refreshBenchmarkModels');btn.disabled=true;setBenchmarkStatus('正在读取 Ollama 模型列表…');
  try{
   const res=await localFetch(baseUrl()+'/api/tags');if(!res.ok)throw new Error('HTTP '+res.status);
@@ -239,6 +268,7 @@ function addBenchmarkCard(parent,model,task,result){
  card.append(heading,metrics,answer);parent.appendChild(card);
 }
 async function runBenchmark(){
+ if(read('connection-mode','local')==='cloud'){setBenchmarkStatus('云端模式固定使用 qwen4-max；本机双模型性能对比仅适用于 Ollama。');return}
  const a=$('benchmarkModelA').value,b=$('benchmarkModelB').value;
  if(!a||!b){setBenchmarkStatus('请先读取模型列表并选择两个模型。');return}
  if(a===b){setBenchmarkStatus('请选择两个不同的模型进行对比。');return}
