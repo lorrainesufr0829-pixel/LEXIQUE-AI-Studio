@@ -145,7 +145,7 @@ function localFetch(url,options={}){
   const headers=new Headers(options.headers||{});
   headers.set('x-studio-access-token',accessToken);
   headers.set('x-studio-action',url.includes('/api/tags')?'tags':'chat');
-  return fetch(CLOUD_FUNCTION_URL,{...options,headers,mode:'cors'});
+  return fetch(CLOUD_FUNCTION_URL,{...options,method:'POST',headers,body:options.body??JSON.stringify({}),mode:'cors'});
  }
  return fetch(url,{...options,mode:'cors',targetAddressSpace:'loopback'});
 }
