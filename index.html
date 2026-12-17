@@ -13,7 +13,15 @@
 <body>
 <header><div class="brand"><div class="mark">文</div><div><h1>LEXIQUE AI Studio</h1><p>法语词汇学习智能体 · 原型测试工作台</p></div></div><span class="tag">本地模型 · Qwen3:4b</span></header>
 <main>
-<section class="panel chat"><h2>对话测试</h2><div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
+<section class="panel chat"><h2>对话测试</h2>
+<div class="actions" style="margin:0 0 14px">
+<button class="secondary taskBtn" data-task="vocab">词汇讲解</button>
+<button class="secondary taskBtn" data-task="plan">学习规划</button>
+<button class="secondary taskBtn" data-task="monitor">学习监控</button>
+<button class="secondary taskBtn" data-task="feedback">学习反馈</button>
+</div>
+<p class="hint" style="margin:0 0 12px">点击功能入口会自动填入任务指令，你可以修改后再发送。</p>
+<div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
 <aside>
 <section class="panel"><h2>Ollama 本机直连</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">模型名称</label><input id="model" value="qwen3:4b"></div><p class="hint">地址保持为 http://localhost:11434，模型保持为 qwen3:4b。先点击「检测连接」；检测成功后即可在左侧发送法语单词。若浏览器拦截本地网络请求，我们再处理 Ollama 的来源授权。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
 <section class="panel" style="margin-top:18px"><h2>System Prompt</h2><div class="field"><label for="systemPrompt">当前系统提示词</label><textarea id="systemPrompt" placeholder="粘贴 LEXIQUE AI System Prompt…"></textarea></div><div class="actions"><button id="savePrompt">保存 Prompt</button><button class="secondary" id="clearPrompt">清空</button></div><p class="hint">Prompt 仅保存在当前浏览器。发送请求时会作为 system 消息传给 Qwen3:4b。</p></section>
@@ -46,7 +54,14 @@ async function send(){const message=$('promptInput').value.trim();if(!message)re
 $('sendBtn').disabled=true;$('sendBtn').textContent='生成中…';status('正在请求本机 Qwen3:4b…');
 try{const system=$('systemPrompt').value.trim();const messages=[];if(system)messages.push({role:'system',content:system});messages.push({role:'user',content:message});// Qwen3 在部分旧版 Ollama 中可能不识别 think:false；/no_think 是模型侧的明确非思考指令。
 messages[messages.length-1].content='/no_think\n'+message;
-const res=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen3:4b',messages,stream:false,think:false,options:{temperature:0.3,num_ctx:4096,num_predict:512}})});if(!res.ok){let detail='';try{detail=(await res.json()).error||''}catch{}throw new Error('Ollama 返回 HTTP '+res.status+(detail?'：'+detail:''))}const data=await res.json();let reply=data.message?.content||'';if(reply.includes('</think>')&&!reply.includes('<think>'))reply=reply.slice(reply.lastIndexOf('</think>')+'</think>'.length);reply=reply.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/^\s*<think>[\s\S]*$/i,'').trim();if(typeof reply!=='string'||!reply.trim())throw new Error('模型没有返回可显示的答案。请确认 Qwen3 已按非思考模式运行。');addMessage(reply,'assistant');status('本机模型响应成功。');log(message,'成功')}catch(e){const msg='请求失败：'+explainNetworkError(e);addMessage(msg,'assistant');status(msg);log(message,'失败：'+e.message)}finally{$('sendBtn').disabled=false;$('sendBtn').textContent='发送'}}
+const res=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen3:4b',messages,stream:false,think:false,options:{temperature:0.3,num_ctx:4096,num_predict:512}})});if(!res.ok){let detail='';try{detail=(await res.json()).error||''}catch{}throw new Error('Ollama 返回 HTTP '+res.status+(detail?'：'+detail:''))}const data=await res.json();const rawContent=typeof data.message?.content==='string'?data.message.content:'';let reply=rawContent;if(reply.includes('</think>')&&!reply.includes('<think>'))reply=reply.slice(reply.lastIndexOf('</think>')+'</think>'.length);reply=reply.replace(/<think>[\\s\\S]*?<\\/think>/gi,'').replace(/^\\s*<think>[\\s\\S]*$/i,'').trim();const thinking=typeof data.message?.thinking==='string'?data.message.thinking.trim():'';if(!reply)throw new Error(thinking?'模型本次只返回了 Thinking 内容，没有生成最终答案。请尝试关闭模型思考模式，或改用指令型模型。':'模型没有返回可显示的答案。');addMessage(reply,'assistant');status('本机模型响应成功。'+(thinking?'（已忽略模型单独返回的 Thinking 内容）':''));log(message,'成功')}catch(e){const msg='请求失败：'+explainNetworkError(e);addMessage(msg,'assistant');status(msg);log(message,'失败：'+e.message)}finally{$('sendBtn').disabled=false;$('sendBtn').textContent='发送'}}
+const taskPrompts={
+vocab:'请讲解法语词汇「incontournable」。请按以下结构简洁回答：词性与核心中文释义、常见搭配、两个自然的法语例句及中文翻译、一个使用提醒。不要展示思考过程。',
+plan:'请为一名法语 B2 水平、目标 DALF C1 的学习者安排今天 15 分钟的词汇学习任务。列出学习目标、具体步骤、完成标准。任务要可执行，不要泛泛而谈。',
+monitor:'请作为法语词汇学习助手，检查学习者的学习进度。先询问今天计划学习的词汇数量、实际完成数量和仍不熟悉的词汇；根据回答判断完成情况，并指出下一步。',
+feedback:'请作为法语词汇学习助手，针对学习者的法语词汇练习提供反馈。指出答案中的具体错误、解释原因、给出正确表达，并提出一项针对性的复习建议。'
+};
+document.querySelectorAll('.taskBtn').forEach(btn=>btn.addEventListener('click',()=>{$('promptInput').value=taskPrompts[btn.dataset.task]||'';$('promptInput').focus();status('已填入任务指令。检查后点击发送即可。')}));
 $('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();
 </script>
 </body>
