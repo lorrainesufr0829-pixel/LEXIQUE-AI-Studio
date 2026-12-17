@@ -158,7 +158,7 @@ if(activeFlow==='exercise'&&activeLearning){
  const exData=await exRes.json();const exRaw=String(exData.message?.content||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
  activeLearning.exercise=window.VocabularyPracticeSkill.parseAndValidate(exRaw,target);
  activeLearning.answer='';activeLearning.steps[1]=true;awaitingAnswer=true;saveLearning();
- const learnerPrompt='【练习任务】\n'+generated.question+'\n\n请在空格处填入本次学习的目标词。暂时不要查看词典，直接提交你的答案。';
+ const learnerPrompt='【练习任务】\n'+activeLearning.exercise.question+'\n\n请在空格处填入本次学习的目标词。暂时不要查看词典，直接提交你的答案。';
  addAssistantResponse(learnerPrompt);conversationHistory.push({role:'assistant',content:learnerPrompt});if(conversationHistory.length>20)conversationHistory=conversationHistory.slice(-20);
  activeFlow=null;status('练习已生成。标准答案已单独保存，提交答案后将按本题答案依据进行核对。');log('生成练习：'+target,'成功');return;
 }
@@ -167,7 +167,7 @@ if(activeFlow==='check'&&activeLearning?.exercise){
  const correct=grading.correct;
  const feedback=window.VocabularyPracticeSkill.buildFeedback(grading,activeLearning.exercise);
  addAssistantResponse(feedback);conversationHistory.push({role:'assistant',content:feedback});if(conversationHistory.length>20)conversationHistory=conversationHistory.slice(-20);
- activeLearning.lastGrading={correct,expected,answer:activeLearning.answer,gradedAt:new Date().toISOString()};activeLearning.steps[3]=true;$('reflectionFields').hidden=false;
+ activeLearning.lastGrading={correct,expected:grading.expected,answer:activeLearning.answer,gradedAt:new Date().toISOString()};activeLearning.steps[3]=true;$('reflectionFields').hidden=false;
  addMessage('【下一步：学习者自评】请在学习区选择掌握信心和策略效果，再点击「④ 评价与下一轮规划」。','assistant');
  saveLearning();activeFlow=null;status(correct?'答案核对完成：正确。请继续完成学习自评。':'答案核对完成：未答对。已显示标准答案与语境依据，请继续完成学习自评。');log('批改练习：'+activeLearning.word,correct?'正确':'错误');return;
 }
