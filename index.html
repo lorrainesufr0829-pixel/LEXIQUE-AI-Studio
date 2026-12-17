@@ -168,7 +168,7 @@ async function runBenchmark(){
     const res=await localFetch(baseUrl()+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'你是专业、严谨的法语词汇教师。只输出最终教学答案，不展示思考过程，不复述指令。'},{role:'user',content:task.prompt}],stream:false,think:false,options:{temperature:0,num_ctx:4096,num_predict:700}})});
     if(!res.ok){let detail='';try{detail=(await res.json()).error||''}catch{}throw new Error(model+' / '+task.title+' 请求失败：HTTP '+res.status+' '+detail)}
     const data=await res.json(),elapsed=(performance.now()-started)/1000;
-    let answer=(data.message?.content||'').trim();if(data.message?.thinking&&answer)answer=answer.replace(/<think>[\\s\\S]*?<\\/think>/gi,'').trim();answer=answer||'模型没有返回可显示的最终答案；请检查该模型的思考输出设置。';
+    let answer=(data.message?.content||'').trim();if(data.message?.thinking&&answer)answer=answer.replace(/<think>[\s\S]*?<\/think>/gi,'').trim();answer=answer||'模型没有返回可显示的最终答案；请检查该模型的思考输出设置。';
     const evalSeconds=Number(data.eval_duration)/1e9;
     addBenchmarkCard(group,model,task,{elapsed,answer,evalCount:data.eval_count,tokensPerSecond:evalSeconds>0?Number(data.eval_count)/evalSeconds:null,loadSeconds:Number.isFinite(Number(data.load_duration))?Number(data.load_duration)/1e9:null});
    }
