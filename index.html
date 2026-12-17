@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e8f2ec">
 <title>LEXIQUE AI Studio · Ollama 本机直连</title>
-<link rel="stylesheet" href="./css/studio.css?v=1">
+<link rel="stylesheet" href="./css/studio.css?v=2">
 </head>
 <body>
-<header><div class="brand"><div class="mark">文</div><div><h1>LEXIQUE AI Studio</h1><p>法语词汇学习智能体 · 原型测试工作台</p></div></div><span class="tag">主模型 · qwen2.5:3b</span></header>
+<header><div class="brand"><div class="mark" aria-label="五福">🐶</div><div><h1>LEXIQUE AI</h1><p>法语词汇学习空间 · Espace d’apprentissage</p></div><span class="mascot-name">五福陪你学习</span></div><span class="tag"><span class="online-dot"></span> 主模型 · qwen2.5:3b</span></header>
 <main>
-<section class="panel chat"><h2>对话测试</h2>
+<nav class="side-nav" aria-label="主导航"><div class="nav-caption">学习空间</div><a class="nav-link active" href="#chatPanel"><span>⌂</span> 学习首页</a><a class="nav-link" href="#themeInput"><span>✳</span> 主题词汇推荐</a><a class="nav-link" href="#learningWord"><span>▤</span> 词汇精学</a><a class="nav-link" href="#dashboardPanel"><span>◷</span> 学习驾驶舱</a><div class="nav-caption">工作台</div><a class="nav-link" href="#learningRecordsPanel"><span>▧</span> 学习记录</a><a class="nav-link" href="#benchmarkPanel"><span>⌁</span> 模型性能</a><a class="nav-link" href="#settingsPanel"><span>⚙</span> 模型设置</a><div class="nav-note"><span class="paw">🐾</span><strong>五福小提示</strong><p>先设定目标，再选择适合自己的学习策略。</p></div></nav>
+<section class="panel chat" id="chatPanel"><div class="section-heading"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h2>和 AI 一起学习</h2><p class="section-subtitle">从主题出发，发现值得掌握的法语表达。</p></div><span class="session-pill">● 本地学习会话</span></div>
 <div style="background:#f5f8f5;border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 14px">
 <strong style="font-size:13px">主题词汇推荐</strong>
 <p class="hint" style="margin:5px 0 9px">输入一个感兴趣的主题，智能体将根据学习等级推荐一组值得学习的法语词汇。你可以直接选择词汇开始学习，不必自己先想单词。</p>
@@ -41,7 +42,8 @@
 <p class="hint" style="margin:0 0 12px">流程按钮会直接发送任务；练习后请在下方输入框提交你的答案，再点击「批改答案」。</p>
 <div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="secondary" id="clearChat">清空当前对话</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
 <aside>
-<section class="panel"><h2>Ollama 本机直连</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">当前使用模型</label><select id="model"><option value="qwen2.5:3b">主模型 · qwen2.5:3b</option><option value="qwen3:4b">备用模型 · qwen3:4b</option></select></div><p class="hint">地址保持为 http://localhost:11434。默认使用 qwen2.5:3b；qwen3:4b 作为备用模型，可在上方下拉框手动切换。先点击「检测连接」；检测成功后即可在左侧发送法语单词。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
+<section class="panel dashboard" id="dashboardPanel"><div class="section-heading compact"><div><span class="eyebrow">LEARNING OVERVIEW</span><h2>学习驾驶舱</h2></div><span class="dashboard-icon">🐾</span></div><div class="goal-card"><div class="goal-top"><span>当前学习进度</span><strong id="dashboardCount">0 / 5</strong></div><div class="progress-track"><span id="dashboardBar" style="width:0%"></span></div><p id="dashboardWord" class="dashboard-word">开始一次词汇学习，五福会帮你记录进度。</p></div><div class="stage-list"><div class="stage-item" data-stage="plan"><span class="stage-dot"></span><div><strong>计划 · Planning</strong><small>明确目标与学习策略</small></div><em>待开始</em></div><div class="stage-item" data-stage="execute"><span class="stage-dot"></span><div><strong>执行 · Action</strong><small>理解、辨析与练习</small></div><em>待开始</em></div><div class="stage-item" data-stage="monitor"><span class="stage-dot"></span><div><strong>监控 · Monitoring</strong><small>检查学习表现与困难</small></div><em>待开始</em></div><div class="stage-item" data-stage="evaluate"><span class="stage-dot"></span><div><strong>评价 · Evaluation</strong><small>反思策略并安排复习</small></div><em>待开始</em></div></div><div class="strategy-card"><span class="strategy-label">本次学习策略</span><strong id="dashboardStrategy">尚未选择</strong></div></section>
+<section class="panel" id="settingsPanel"><h2>模型连接与设置</h2><p class="hint">此版本直接连接你电脑上的 Ollama，不需要另外部署 API 后端。请保持 Ollama 正在运行。</p><div class="field"><label for="endpoint">Ollama 地址</label><input id="endpoint" value="http://localhost:11434" placeholder="http://localhost:11434"></div><div class="field"><label for="model">当前使用模型</label><select id="model"><option value="qwen2.5:3b">主模型 · qwen2.5:3b</option><option value="qwen3:4b">备用模型 · qwen3:4b</option></select></div><p class="hint">地址保持为 http://localhost:11434。默认使用 qwen2.5:3b；qwen3:4b 作为备用模型，可在上方下拉框手动切换。先点击「检测连接」；检测成功后即可在左侧发送法语单词。</p><div class="actions"><button id="testConnection">检测 Ollama 连接</button><button class="secondary" id="saveConfig">保存设置</button></div><div id="connectionInfo" class="hint" style="margin-top:10px"></div></section>
 <section class="panel" style="margin-top:18px" id="benchmarkPanel">
 <h2>模型性能测试</h2>
 <p class="hint">从 Ollama 自动读取已安装模型。默认对比主模型 qwen2.5:3b 与备用模型 qwen3:4b。也可自行更改；使用相同任务依次测试，结果包含完整响应耗时、模型生成速度和回答内容。测试按顺序执行，避免两个模型同时占用内存。</p>
@@ -52,9 +54,9 @@
 <div id="benchmarkResults" style="display:grid;gap:12px;margin-top:12px"></div>
 <p class="hint">说明：生成速度按 Ollama 返回的 eval_count ÷ eval_duration 计算；完整耗时由浏览器记录。质量暂不由模型自评打分，保留原始回答供人工按准确性、自然度和教学有效性比较。</p>
 </section>
-<section class="panel" style="margin-top:18px"><h2>System Prompt</h2><div class="field"><label for="systemPrompt">当前系统提示词</label><textarea id="systemPrompt" placeholder="粘贴 LEXIQUE AI System Prompt…"></textarea></div><div class="actions"><button id="savePrompt">保存 Prompt</button><button class="secondary" id="clearPrompt">清空</button></div><p class="hint">Prompt 仅保存在当前浏览器。发送请求时会作为 system 消息传给当前选定模型（默认 qwen2.5:3b）。</p></section>
-<section class="panel records"><h2>词汇学习记录</h2><div id="learningRecords"><p class="hint">完成词汇学习后，这里会保存本地学习进度。</p></div></section>
-<section class="panel records"><h2>测试记录</h2><div id="records"><p class="hint">尚无测试记录。</p></div><div class="actions"><button class="secondary" id="clearRecords">清空记录</button></div></section>
+<section class="panel" id="promptPanel"><h2>System Prompt</h2><div class="field"><label for="systemPrompt">当前系统提示词</label><textarea id="systemPrompt" placeholder="粘贴 LEXIQUE AI System Prompt…"></textarea></div><div class="actions"><button id="savePrompt">保存 Prompt</button><button class="secondary" id="clearPrompt">清空</button></div><p class="hint">Prompt 仅保存在当前浏览器。发送请求时会作为 system 消息传给当前选定模型（默认 qwen2.5:3b）。</p></section>
+<section class="panel records" id="learningRecordsPanel"><h2>词汇学习记录</h2><div id="learningRecords"><p class="hint">完成词汇学习后，这里会保存本地学习进度。</p></div></section>
+<section class="panel records" id="recordsPanel"><h2>测试记录</h2><div id="records"><p class="hint">尚无测试记录。</p></div><div class="actions"><button class="secondary" id="clearRecords">清空记录</button></div></section>
 </aside>
 </main>
 <div class="footer">LEXIQUE AI Studio · Ollama 本机直连版 · 独立论文原型测试环境。不连接正式 LEXIQUE 网站、Supabase 或正式用户数据。</div>
@@ -70,7 +72,7 @@ let records=[];
 try{records=JSON.parse(read('records','[]'));if(!Array.isArray(records))records=[]}catch{records=[]}
 try{var learningRecords=JSON.parse(read('vocab-progress','[]'));if(!Array.isArray(learningRecords))learningRecords=[]}catch{var learningRecords=[]}
 let activeLearning=null,activeFlow=null,awaitingAnswer=false;
-function saveLearning(){write('vocab-progress',JSON.stringify(learningRecords));renderLearningRecords()}
+function saveLearning(){write('vocab-progress',JSON.stringify(learningRecords));renderLearningRecords();updateDashboard()}
 function renderLearningRecords(){const root=$('learningRecords');if(!root)return;root.innerHTML='';if(!learningRecords.length){root.innerHTML='<p class="hint">完成词汇学习后，这里会保存本地学习进度。</p>';return}learningRecords.slice().reverse().slice(0,12).forEach(r=>{const el=document.createElement('div');el.className='record';const steps=['讲解','练习','作答','批改','复习'].map((n,i)=>n+'：'+(r.steps[i]?'✓':'—')).join('　');el.textContent=r.word+' · '+r.date+'\n'+steps+(r.answer?'\n答案：'+r.answer:'');root.appendChild(el)})}
 function status(t){$('status').textContent=t}
 function addMessage(text,role){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('messages').appendChild(el);$('messages').scrollTop=$('messages').scrollHeight}
@@ -177,7 +179,8 @@ async function runBenchmark(){
 $('refreshBenchmarkModels').onclick=loadBenchmarkModels;
 $('runBenchmark').onclick=runBenchmark;
 
-$('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();renderLearningRecords();
+$('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});function updateDashboard(){const latest=learningRecords.length?learningRecords[learningRecords.length-1]:null;const steps=latest?.steps||[];const done=steps.filter(Boolean).length;$('dashboardCount').textContent=done+' / 5';$('dashboardBar').style.width=Math.round(done/5*100)+'%';$('dashboardWord').textContent=latest?'当前词汇：'+latest.word+' · '+(latest.date||''):'开始一次词汇学习，五福会帮你记录进度。';$('dashboardStrategy').textContent=latest?.strategy||'尚未选择';const stages=[['plan',!!latest],['execute',!!(steps[0]||steps[1]||steps[2]||steps[3])],['monitor',!!steps[3]],['evaluate',!!steps[4]]];stages.forEach(([name,complete])=>{const el=document.querySelector('[data-stage="'+name+'"]');if(!el)return;el.classList.toggle('complete',complete);el.querySelector('em').textContent=complete?'已完成':(latest?'进行中':'待开始')})}
+renderRecords();renderLearningRecords();updateDashboard();
 </script>
 </body>
 </html>
