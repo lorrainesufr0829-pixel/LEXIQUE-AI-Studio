@@ -18,6 +18,11 @@
 <strong style="font-size:13px">词汇学习流程</strong>
 <p class="hint" style="margin:5px 0 9px">从一个单词开始，依次完成讲解、练习、批改和复习。每一步都会接续当前对话。</p>
 <div class="field" style="margin-bottom:9px"><label for="learningWord">本次学习词汇</label><input id="learningWord" placeholder="例如：incontournable"></div>
+<div class="field" style="margin-bottom:9px"><label for="priorKnowledge">学习前：我对这个词的熟悉程度</label><select id="priorKnowledge"><option value="从未见过">从未见过</option><option value="见过，但不理解">见过，但不理解</option><option value="理解意思，但不会使用">理解意思，但不会使用</option><option value="基本会用，但不够熟练">基本会用，但不够熟练</option></select></div>
+<div class="field" style="margin-bottom:9px"><label for="learningGoal">本次学习目标</label><select id="learningGoal"><option value="准确理解词义和语义差别">准确理解词义和语义差别</option><option value="掌握常见搭配并能造句">掌握常见搭配并能造句</option><option value="能在 DALF C1 论述中自然使用">能在 DALF C1 论述中自然使用</option><option value="辨析近义词并避免误用">辨析近义词并避免误用</option></select></div>
+<div class="field" style="margin:0 0 9px"><label for="learningStrategy">本次准备采用的学习策略</label><select id="learningStrategy"><option value="语境推断">语境推断</option><option value="词根词缀分析">词根词缀分析</option><option value="语义联想与近义词辨析">语义联想与近义词辨析</option><option value="搭配记忆与例句仿写">搭配记忆与例句仿写</option><option value="主动回忆">主动回忆</option></select></div>
+<div class="field" style="margin:0 0 9px"><label for="selfConfidence">学习后自我评价：我对这个词的掌握信心</label><select id="selfConfidence"><option value="尚无把握">尚无把握</option><option value="有些把握，但仍需提示">有些把握，但仍需提示</option><option value="比较有把握，可以独立使用">比较有把握，可以独立使用</option><option value="很有把握，能灵活运用">很有把握，能灵活运用</option></select></div>
+<div class="field" style="margin:0"><label for="strategyEffect">这次学习策略对我是否有效</label><select id="strategyEffect"><option value="还不确定">还不确定</option><option value="效果不明显">效果不明显</option><option value="有一定帮助">有一定帮助</option><option value="很有效">很有效</option></select></div>
 <div class="actions" style="margin-top:0">
 <button class="taskFlowBtn" data-flow="learn">① 讲解词汇</button>
 <button class="secondary taskFlowBtn" data-flow="exercise">② 生成练习</button>
@@ -77,12 +82,12 @@ feedback:'请作为法语词汇学习助手，针对学习者的法语词汇练�
 };
 document.querySelectorAll('.taskBtn').forEach(btn=>btn.addEventListener('click',()=>{$('promptInput').value=taskPrompts[btn.dataset.task]||'';$('promptInput').focus();status('已填入任务指令。检查后点击发送即可。')}));
 const flowPrompts={
-learn:w=>'请开始本次法语词汇学习，目标词是「'+w+'」。请用适合 B2–C1 学习者的方式讲解：词性、准确中文释义、语义细微差别、常见搭配、两个自然例句及中文翻译。最后用一句话提示最容易出现的误用。内容清晰、简洁，不展示思考过程。',
+learn:w=>'请开始本次法语词汇学习。目标词：「'+w+'」。学习者的学习前诊断：'+$('priorKnowledge')+'；本次目标：'+$('learningGoal')+'；学习者选择的策略：'+$('learningStrategy')+'。先简短回应其已有认知与目标，再引导其使用所选策略观察该词，随后提供适合 B2–C1 的词性、准确释义、语义细微差别、常见搭配、两个自然例句及中文翻译。最后提出一个不直接给答案的自我检查问题。内容清晰简洁，不展示思考过程。',
 exercise:w=>'请基于刚才讲解的词汇「'+w+'」设计一个小练习。只出一道题，要求学习者在自然语境中使用该词，暂时不要给答案。等待学习者作答。',
 check:w=>'请批改我刚才提交的练习答案，并结合本次目标词「'+w+'」进行反馈：判断是否准确、指出具体问题及原因、给出更自然的修改版本，并简要解释。若我尚未提交答案，请先提醒我提交。',
-review:w=>'请根据本次对话中目标词「'+w+'」的讲解和练习表现，给出针对性的复习建议，并设计一个简短的主动回忆问题。不要重复整段词汇讲解。'
+review:w=>'请根据本次对话中目标词「'+w+'」的讲解和练习表现，结合学习者的自我评价进行反思反馈。学习前熟悉程度：'+(activeLearning?.priorKnowledge||'未记录')+'；学习目标：'+(activeLearning?.goal||'未记录')+'；采用策略：'+(activeLearning?.strategy||'未记录')+'；自评掌握信心：'+$('selfConfidence').value+'；自评策略效果：'+$('strategyEffect').value+'。请比较学习者自评与练习表现，指出可能的差距；判断目标是否达成（证据不足时明确说明）；提出下一步策略调整和具体复习建议，并给出一个主动回忆问题。不要把主观信心直接等同于掌握度。'
 };
-document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&!conversationHistory.length){status('请先点击「讲解词汇」，建立本次学习上下文。');return}if(btn.dataset.flow==='learn'){activeLearning={word,date:new Date().toLocaleDateString(),steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
+document.querySelectorAll('.taskFlowBtn').forEach(btn=>btn.addEventListener('click',()=>{const word=$('learningWord').value.trim();if(!word){status('请先填写本次学习的法语词汇。');$('learningWord').focus();return}if(btn.dataset.flow!=='learn'&&!conversationHistory.length){status('请先点击「讲解词汇」，建立本次学习上下文。');return}if(btn.dataset.flow==='learn'){activeLearning={word,date:new Date().toLocaleDateString(),priorKnowledge:$('priorKnowledge').value,goal:$('learningGoal').value,strategy:$('learningStrategy').value,steps:[false,false,false,false,false],answer:''};learningRecords=learningRecords.filter(r=>r.word.toLowerCase()!==word.toLowerCase());learningRecords.push(activeLearning);conversationHistory=[];awaitingAnswer=false;saveLearning()}activeFlow=btn.dataset.flow;$('promptInput').value=flowPrompts[btn.dataset.flow](word);send()}));
 $('testConnection').onclick=testConnection;$('sendBtn').onclick=send;$('promptInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});renderRecords();renderLearningRecords();
 </script>
 </body>
