@@ -73,13 +73,6 @@ LEXIQUE AI 不把 AI 仅仅作为词典、翻译器或自动批改工具，而�
 
 **闭环逻辑：计划 → 执行 → 监控 → 评价 → 调节 → 下一轮计划。**
 
-## 四、技术与运行方式
-
-- 前端：HTML、CSS、原生 JavaScript。
-- 模型运行：Ollama 本地服务。
-- 默认接口地址：`http://localhost:11434`。
-- 学习记录及浏览器内设置：使用浏览器 `localStorage`。
-- 不依赖正式 LEXIQUE 网站的 Supabase 数据库。
 
 ### 本地启动
 
