@@ -12,3 +12,42 @@ aside{min-width:0;display:flex;flex-direction:column;gap:14px}aside>.panel+ .pan
 @media(max-width:1050px){main{grid-template-columns:155px minmax(0,1fr)}.side-nav{grid-column:1;grid-row:1 / span 2}.chat{grid-column:2;grid-row:1}.chat{min-height:650px}aside{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#dashboardPanel{grid-column:1 / -1}.side-nav{top:92px}}
 @media(max-width:700px){header{height:68px;padding:10px 13px}.mark{width:43px;height:43px;flex-basis:43px;border-radius:13px}.brand{gap:8px}.brand h1{font-size:17px}.brand p{font-size:9px}.mascot-name{display:none}.tag{padding:7px 9px;font-size:9px}main{display:flex;flex-direction:column;margin-top:12px;padding:0 11px 22px;gap:12px}.side-nav{position:static;display:flex;align-items:center;gap:4px;width:100%;overflow-x:auto;padding:7px;border-radius:12px;white-space:nowrap}.nav-caption,.nav-note{display:none}.nav-link{flex:0 0 auto;margin:0;padding:8px 9px;font-size:10px}.nav-link span{width:auto;font-size:13px}.chat{width:100%;min-height:590px}.panel{width:100%;padding:14px;border-radius:14px}.messages{max-height:390px}.msg{max-width:96%;padding:11px 12px}.composer{gap:7px}.composer button{min-width:62px;padding:8px 10px}aside{display:flex;width:100%;gap:11px}.section-heading h2{font-size:17px}.session-pill{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* Readability pass: larger type while preserving the existing layout and controls. */
+html{font-size:16px}
+body{font-size:15px}
+header .brand h1{font-size:22px}
+.brand p{font-size:13px}
+.mascot-name,.tag{font-size:13px}
+.nav-caption{font-size:12px}
+.nav-link{font-size:14px;padding:12px 11px}
+.nav-note strong{font-size:13px}
+.nav-note p{font-size:12px}
+.panel h2{font-size:18px}
+.section-heading h2{font-size:21px}
+.eyebrow{font-size:11px}
+.section-subtitle{font-size:13px}
+.session-pill{font-size:12px}
+.msg{font-size:15px;line-height:1.8;padding:15px 17px}
+textarea,input,select{font-size:14px;padding:12px 13px}
+button{font-size:14px;min-height:44px;padding:11px 16px}
+.field label{font-size:13px}
+.hint{font-size:13px;line-height:1.75}
+.status{font-size:13px}
+.theme-word strong{font-size:14px}
+.theme-word span{font-size:12px}
+.theme-word button{font-size:12px}
+.goal-top{font-size:13px}
+.goal-top strong{font-size:15px}
+.dashboard-word{font-size:12px}
+.stage-item strong{font-size:12px}
+.stage-item small,.stage-item em{font-size:11px}
+.strategy-label{font-size:12px}
+.strategy-card strong{font-size:12px}
+.record{font-size:12px;line-height:1.75}
+.footer{font-size:12px}
+.reflection-fields{margin:12px 0;padding:13px;border:1px solid #dce5d6;border-radius:12px;background:#f1f5ec}
+.reflection-fields[hidden]{display:none!important}
+.reflection-heading{display:block;margin-bottom:6px;color:var(--forest);font-size:14px}
+@media(max-width:700px){.nav-link{font-size:12px}.section-heading h2{font-size:19px}.msg{font-size:14px}.panel h2{font-size:17px}}
