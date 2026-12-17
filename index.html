@@ -153,11 +153,11 @@ try{
 if(activeFlow==='exercise'&&activeLearning){
  const target=activeLearning.word;
  const exercisePrompt=window.VocabularyPracticeSkill.buildInstruction({word:target,level:'B2–C1',priorKnowledge:activeLearning.priorKnowledge,goal:activeLearning.goal,strategy:activeLearning.strategy});
- const requestExercise=async(prompt)=>{const response=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen2.5:3b',messages:[{role:'system',content:'你是严谨的法语教师。请尽力完成题目生成，不要轻易拒绝；只输出合法 JSON，不输出思考过程或 Markdown。'},{role:'user',content:'/no_think\\n'+prompt}],format:'json',stream:false,think:false,options:{temperature:0.15,num_ctx:4096,num_predict:500}})});if(!response.ok)throw new Error('练习生成失败：HTTP '+response.status);const data=await response.json();return String(data.message?.content||'').replace(/<think>[\\s\\S]*?<\\/think>/gi,'').trim()};
+ const requestExercise=async(prompt)=>{const response=await localFetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value.trim()||'qwen2.5:3b',messages:[{role:'system',content:'你是严谨的法语教师。请尽力完成题目生成，不要轻易拒绝；只输出合法 JSON，不输出思考过程或 Markdown。'},{role:'user',content:'/no_think\n'+prompt}],format:'json',stream:false,think:false,options:{temperature:0.15,num_ctx:4096,num_predict:500}})});if(!response.ok)throw new Error('练习生成失败：HTTP '+response.status);const data=await response.json();return String(data.message?.content||'').replace(/<think>[\s\S]*?<\/think>/gi,'').trim()};
  let exerciseError=null;
  for(let attempt=0;attempt<2;attempt++){
   try{
-   const prompt=attempt===0?exercisePrompt:exercisePrompt+'\\n\\n补充要求：请直接构造一道最简单、最典型的可用题目，不要返回 error。目标词必须原样填入空格。优先采用常见主句结构和明确搭配。输出字段仍为 question、explanation、skill。';
+   const prompt=attempt===0?exercisePrompt:exercisePrompt+'\n\n补充要求：请直接构造一道最简单、最典型的可用题目，不要返回 error。目标词必须原样填入空格。优先采用常见主句结构和明确搭配。输出字段仍为 question、explanation、skill。';
    const exRaw=await requestExercise(prompt);
    activeLearning.exercise=window.VocabularyPracticeSkill.parseAndValidate(exRaw,target);
    exerciseError=null;break;
