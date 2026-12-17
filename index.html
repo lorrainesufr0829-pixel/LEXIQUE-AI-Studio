@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e8f2ec">
-<title>LEXIQUE AI Studio · Ollama 本机直连</title>
+<title>LEXIQUE AI Studio · 本机 / 千问云端</title>
 <link rel="stylesheet" href="./css/studio.css?v=3">
 </head>
 <body>
-<header><div class="brand"><div class="mark"><img src="https://raw.githubusercontent.com/lorrainesufr0829-pixel/FRENCH-LEXIQUES/main/assets/mascot-default.png" alt="小狗五福" loading="eager"></div><div><h1>LEXIQUE AI</h1><p>法语词汇学习空间 · Espace d’apprentissage</p></div><span class="mascot-name">五福陪你学习</span></div><span class="tag"><span class="online-dot"></span> 主模型 · qwen2.5:3b</span></header>
+<header><div class="brand"><div class="mark"><img src="https://raw.githubusercontent.com/lorrainesufr0829-pixel/FRENCH-LEXIQUES/main/assets/mascot-default.png" alt="小狗五福" loading="eager"></div><div><h1>LEXIQUE AI</h1><p>法语词汇学习空间 · Espace d’apprentissage</p></div><span class="mascot-name">五福陪你学习</span></div><span class="tag"><span class="online-dot"></span> 支持本机 / 千问云端</span></header>
 <main>
 <nav class="side-nav" aria-label="主导航"><div class="nav-caption">学习空间</div><a class="nav-link active" href="#chatPanel"><span>⌂</span> 学习首页</a><a class="nav-link" href="#themeInput"><span>✳</span> 主题词汇推荐</a><a class="nav-link" href="#learningWord"><span>▤</span> 词汇精学</a><a class="nav-link" href="#dashboardPanel"><span>◷</span> 学习驾驶舱</a><div class="nav-caption">工作台</div><a class="nav-link" href="#learningRecordsPanel"><span>▧</span> 学习记录</a><a class="nav-link" href="#benchmarkPanel"><span>⌁</span> 模型性能</a><a class="nav-link" href="#skillManagerPanel"><span>◇</span> Skill 管理</a><a class="nav-link" href="#settingsPanel"><span>⚙</span> 模型设置</a><div class="nav-note"><span class="paw">🐾</span><strong>五福小提示</strong><p>先设定目标，再选择适合自己的学习策略。</p></div></nav>
-<section class="panel chat" id="chatPanel"><div class="section-heading"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h2>和 AI 一起学习</h2><p class="section-subtitle">从主题出发，发现值得掌握的法语表达。</p></div><span class="session-pill">● 本地学习会话</span></div>
+<section class="panel chat" id="chatPanel"><div class="section-heading"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h2>和 AI 一起学习</h2><p class="section-subtitle">从主题出发，发现值得掌握的法语表达。</p></div><span class="session-pill">● 学习会话</span></div>
 <div style="background:#f5f8f5;border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 14px">
 <strong style="font-size:13px">主题词汇推荐</strong>
 <p class="hint" style="margin:5px 0 9px">输入一个感兴趣的主题，智能体将根据学习等级推荐一组值得学习的法语词汇。你可以直接选择词汇开始学习，不必自己先想单词。</p>
@@ -42,7 +42,7 @@
 <button class="secondary taskBtn" data-task="monitor">进度检查</button>
 </div>
 <p class="hint" style="margin:0 0 12px">流程会引导你完成目标规划、词汇学习、练习与反馈；批改后请完成自评，再生成评价报告和下一轮复习计划。</p>
-<div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 后，即可在这里测试法语词汇智能体。模型在你的电脑运行，对话不会发送到云端模型服务。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="secondary" id="clearChat">清空当前对话</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
+<div class="messages" id="messages"><div class="msg assistant">欢迎使用 LEXIQUE AI Studio。连接本机 Ollama 或千问云端模型后，即可在这里测试法语词汇智能体。</div></div><div class="composer"><textarea id="promptInput" placeholder="输入一个法语单词或测试指令…（Enter 发送，Shift+Enter 换行）"></textarea><button id="sendBtn">发送</button></div><div class="actions" style="justify-content:flex-end;margin-top:9px"><button class="secondary" id="clearChat">清空当前对话</button></div><div id="status" class="status">尚未检测本机 Ollama。请点击右侧“检测连接”。</div></section>
 <aside>
 <section class="panel dashboard" id="dashboardPanel"><div class="section-heading compact"><div><span class="eyebrow">LEARNING OVERVIEW</span><h2>学习驾驶舱</h2></div><span class="dashboard-icon">🐾</span></div><div class="goal-card"><div class="goal-top"><span>当前学习进度</span><strong id="dashboardCount">0 / 5</strong></div><div class="progress-track"><span id="dashboardBar" style="width:0%"></span></div><p id="dashboardWord" class="dashboard-word">开始一次词汇学习，五福会帮你记录进度。</p></div><div class="stage-list"><div class="stage-item" data-stage="plan"><span class="stage-dot"></span><div><strong>计划 · Planning</strong><small>制定目标、步骤与达成标准</small></div><em>待开始</em></div><div class="stage-item" data-stage="execute"><span class="stage-dot"></span><div><strong>执行 · Action</strong><small>理解、辨析与练习</small></div><em>待开始</em></div><div class="stage-item" data-stage="monitor"><span class="stage-dot"></span><div><strong>监控 · Monitoring</strong><small>检查学习表现与困难</small></div><em>待开始</em></div><div class="stage-item" data-stage="evaluate"><span class="stage-dot"></span><div><strong>评价与调整 · Evaluation</strong><small>对照目标反思并制定下一轮计划</small></div><em>待开始</em></div></div><div class="strategy-card"><span class="strategy-label">本次学习策略</span><strong id="dashboardStrategy">尚未选择</strong></div></section>
 <section class="panel" id="skillManagerPanel" style="margin-top:18px">
