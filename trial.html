@@ -1,24 +1,100 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e8f2ec"><title>LEXIQUE AI · 外部试用</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e8f2ec"><title>LEXIQUE AI · 外部试用</title>
 <style>
-:root{font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:#243b32;background:#f3f7f3}*{box-sizing:border-box}body{margin:0;min-height:100vh}header{padding:20px max(20px,calc((100% - 900px)/2));background:#e8f2ec;border-bottom:1px solid #d6e3da;display:flex;align-items:center;gap:12px}header img{width:48px;height:48px;object-fit:contain}h1{font-size:20px;margin:0}header p{font-size:12px;color:#66796f;margin:4px 0 0}main{max-width:900px;margin:32px auto;padding:0 18px}.card{background:white;border:1px solid #dfe8e1;border-radius:18px;padding:22px;box-shadow:0 8px 30px #294c3610}.muted{color:#718078;font-size:13px;line-height:1.7}label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,textarea{width:100%;border:1px solid #cbd9cf;border-radius:10px;padding:12px;font:inherit;background:#fff}button{border:0;border-radius:10px;padding:11px 16px;background:#477c61;color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.row{display:flex;gap:9px}.row input{flex:1}.hidden{display:none!important}#messages{height:52vh;min-height:300px;overflow:auto;padding:8px 0;display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;white-space:pre-wrap;line-height:1.65;padding:12px 15px;border-radius:14px;background:#f0f5f0;align-self:flex-start;overflow-wrap:anywhere}.msg.user{background:#e2f0e6;align-self:flex-end}.composer{display:flex;gap:9px;align-items:end}.composer textarea{resize:vertical;min-height:52px;max-height:150px}.status{font-size:12px;color:#77877e;margin-top:10px}.error{color:#a33}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}a{color:#477c61}
-</style></head><body>
+:root{font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:#243b32;background:#f3f7f3}*{box-sizing:border-box}body{margin:0;min-height:100vh}
+header{padding:18px max(20px,calc((100% - 980px)/2));background:#e8f2ec;border-bottom:1px solid #d6e3da;display:flex;align-items:center;gap:12px}
+header img{width:46px;height:46px;object-fit:contain}h1{font-size:20px;margin:0}header p{font-size:12px;color:#66796f;margin:4px 0 0}
+main{max-width:980px;margin:26px auto;padding:0 18px}.card{background:white;border:1px solid #dfe8e1;border-radius:18px;padding:22px;box-shadow:0 8px 30px #294c3610;margin-bottom:16px}
+.muted{color:#718078;font-size:13px;line-height:1.7}label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,textarea,select{width:100%;border:1px solid #cbd9cf;border-radius:10px;padding:11px;font:inherit;background:#fff;color:inherit}
+button{border:0;border-radius:10px;padding:11px 15px;background:#477c61;color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:9px}.row input{flex:1}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.task{border:1px solid #e1eae3;border-radius:13px;padding:13px;background:#fbfdfb}.task h3{font-size:14px;margin:0 0 4px}.task button{margin-top:10px}
+#messages{height:42vh;min-height:280px;max-height:560px;overflow:auto;padding:8px 0;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:90%;white-space:pre-wrap;line-height:1.7;padding:12px 15px;border-radius:14px;background:#f0f5f0;align-self:flex-start;overflow-wrap:anywhere}.msg.user{background:#e2f0e6;align-self:flex-end}
+.composer{display:flex;gap:9px;align-items:end}.composer textarea{resize:vertical;min-height:52px;max-height:150px}
+.status{font-size:12px;color:#77877e;margin-top:10px;line-height:1.6}.error{color:#a33}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.topline h2{margin:0 0 5px}a{color:#477c61}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.row,.composer{align-items:stretch}.row{flex-direction:column}.composer{flex-direction:column}.composer button{align-self:flex-end}main{margin:16px auto}.card{padding:17px}}
+</style>
+</head>
+<body>
 <header><img src="https://raw.githubusercontent.com/lorrainesufr0829-pixel/FRENCH-LEXIQUES/main/assets/mascot-default.png" alt="五福"><div><h1>LEXIQUE AI</h1><p>法语词汇学习空间 · 外部体验版</p></div></header>
-<main><section class="card" id="login"><h2>进入学习空间</h2><p class="muted">请输入管理员提供的共享通行密码。验证成功后，访问权限有效 7 天。</p><label for="password">共享通行密码</label><div class="row"><input id="password" type="password" autocomplete="current-password" placeholder="输入通行密码"><button id="loginBtn">验证并进入</button></div><p class="status" id="loginStatus" aria-live="polite"></p></section>
-<section class="card hidden" id="workspace"><div class="topline"><div><h2>和 AI 一起学习法语</h2><p class="muted">可以提问词义、辨析近义词、学习搭配，或生成语境练习。</p></div><button id="logoutBtn" type="button">退出</button></div><div id="messages" aria-live="polite"><div class="msg">Bonjour ! 请输入一个法语词汇，或告诉我你想学习的主题。</div></div><div class="composer"><textarea id="prompt" placeholder="例如：解释 incontournable 的含义，并给出自然搭配和例句。"></textarea><button id="sendBtn">发送</button></div><p class="status" id="chatStatus" aria-live="polite">访问凭证保存在当前浏览器，有效期 7 天。</p></section></main>
+<main>
+<section class="card" id="login">
+  <h2>进入学习空间</h2><p class="muted">请输入管理员提供的共享通行密码。验证成功后，访问权限有效 7 天。</p>
+  <label for="password">共享通行密码</label><div class="row"><input id="password" type="password" autocomplete="current-password" placeholder="输入通行密码"><button id="loginBtn">验证并进入</button></div>
+  <p class="status" id="loginStatus" aria-live="polite"></p>
+</section>
+<section id="workspace" class="hidden">
+  <section class="card">
+    <div class="topline"><div><h2>词汇学习工具</h2><p class="muted">选择一项学习任务，或直接在下方与 AI 对话。</p></div><button id="logoutBtn" type="button">退出</button></div>
+    <div class="grid">
+      <div class="task"><h3>主题词汇推荐</h3><p class="muted">围绕主题生成适合目标等级的词汇。</p><label for="topic">学习主题</label><input id="topic" placeholder="例如：人工智能与就业"><label for="topicLevel">目标等级</label><select id="topicLevel"><option>B2–C1</option><option>B1–B2</option><option>C1–C2</option></select><button id="topicBtn">推荐词汇</button></div>
+      <div class="task"><h3>单词精学与辨析</h3><p class="muted">理解词义、语域、搭配和近义词区别。</p><label for="word">法语词汇</label><input id="word" placeholder="例如：incontournable"><label for="wordLevel">目标等级</label><select id="wordLevel"><option>B2–C1</option><option>B1–B2</option><option>C1–C2</option></select><button id="wordBtn">分析词汇</button></div>
+      <div class="task"><h3>语境练习</h3><p class="muted">根据词汇或主题生成填空、改写或造句练习。</p><label for="practiceTarget">词汇或主题</label><input id="practiceTarget" placeholder="例如：prépondérant / 环境政策"><label for="practiceType">练习形式</label><select id="practiceType"><option>语境填空</option><option>近义词辨析</option><option>句子改写</option><option>自主造句</option></select><button id="practiceBtn">生成练习</button></div>
+      <div class="task"><h3>答案反馈</h3><p class="muted">提交你的答案，获取纠错、解释和改进建议。</p><label for="answerContext">题目或目标词汇</label><input id="answerContext" placeholder="简要写明题目或词汇"><label for="answer">我的答案</label><textarea id="answer" rows="2" placeholder="在这里填写你的法语答案"></textarea><button id="feedbackBtn">批改并反馈</button></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>学习对话</h2><p class="muted">可以继续追问、要求补充例句，或讨论词汇在 DALF C1 论述中的用法。</p>
+    <div id="messages" aria-live="polite"><div class="msg">Bonjour ! 选择上方任务，或直接输入一个法语词汇开始学习。</div></div>
+    <div class="composer"><textarea id="prompt" placeholder="例如：解释 incontournable 的含义，并给出自然搭配和例句。"></textarea><button id="sendBtn">发送</button></div>
+    <p class="status" id="chatStatus" aria-live="polite">访问凭证保存在当前浏览器，有效期 7 天。</p>
+  </section>
+</section>
+</main>
 <script>
 (()=>{'use strict';
 const API='https://uccznppecrkdbgykrucx.supabase.co/functions/v1/lexique-ai-trial';
-const $=id=>document.getElementById(id);let token=localStorage.getItem('lexique-ai-trial-session')||'';let history=[];
-async function call(action,body={},session=''){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-studio-action':action,...(session?{'x-studio-session-token':session}:{})},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'请求失败（'+r.status+'）');return data}
-function showWorkspace(){ $('login').classList.add('hidden');$('workspace').classList.remove('hidden'); }
-function showLogin(){ $('workspace').classList.add('hidden');$('login').classList.remove('hidden'); }
+const $=id=>document.getElementById(id);
+const SYSTEM='你是 LEXIQUE AI，一名面向法语 B1–C1 学习者的法语词汇教学助手。请用中文解释，法语例词、搭配和例句保持法语原文。回答准确、清晰、适度简洁，不展示思考过程。词义分析应说明词性、核心义、语域/语义范围、常见搭配、自然例句及必要的近义词辨析；主题推荐应提供真实常用且符合 CEFR 等级的词汇，不编造词语；练习必须给出清晰题目和作答要求，先不要直接泄露答案；批改应逐项指出正误并解释，给出更自然的法语表达。遇到不确定的词义或用法时明确说明，不要猜测。';
+let token=localStorage.getItem('lexique-ai-trial-session')||'';
+let history=[{role:'system',content:SYSTEM}];
+async function call(action,body={},session=''){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-studio-action':action,...(session?{'x-studio-session-token':session}:{})},body:JSON.stringify(body)});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok){const error=new Error(data.error||'请求失败（'+r.status+'）');error.status=r.status;throw error;}
+ return data;
+}
+function showWorkspace(){$('login').classList.add('hidden');$('workspace').classList.remove('hidden');}
+function showLogin(){$('workspace').classList.add('hidden');$('login').classList.remove('hidden');}
 function add(text,role){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;}
-$('loginBtn').onclick=async()=>{const b=$('loginBtn');b.disabled=true;$('loginStatus').textContent='正在验证…';$('loginStatus').className='status';try{const d=await call('verify-password',{password:$('password').value});token=d.token;localStorage.setItem('lexique-ai-trial-session',token);history=[];showWorkspace();$('loginStatus').textContent='';}catch(e){$('loginStatus').textContent=e.message;$('loginStatus').className='status error';}finally{b.disabled=false;}};
-$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
-$('logoutBtn').onclick=()=>{token='';history=[];localStorage.removeItem('lexique-ai-trial-session');showLogin();};
-$('sendBtn').onclick=async()=>{const prompt=$('prompt').value.trim();if(!prompt)return;const b=$('sendBtn');b.disabled=true;$('prompt').value='';add(prompt,'user');history.push({role:'user',content:prompt});$('chatStatus').textContent='正在生成回答…';try{const d=await call('chat',{messages:history},token);const answer=d.message?.content||'模型没有返回内容。';history.push({role:'assistant',content:answer});add(answer,'assistant');$('chatStatus').textContent='';}catch(e){$('chatStatus').textContent=e.message;$('chatStatus').className='status error';if(e.message.includes('过期')||e.message.includes('无效')){token='';localStorage.removeItem('lexique-ai-trial-session');showLogin();}}finally{b.disabled=false;}};
+function resetSession(){token='';history=[{role:'system',content:SYSTEM}];localStorage.removeItem('lexique-ai-trial-session');showLogin();}
+async function submitPrompt(text){
+ const prompt=text.trim();if(!prompt)return;
+ const button=$('sendBtn');button.disabled=true;
+ add(prompt,'user');history.push({role:'user',content:prompt});
+ if(history.length>11)history=[history[0],...history.slice(-10)];
+ $('chatStatus').textContent='正在生成回答…';$('chatStatus').className='status';
+ try{
+  const data=await call('chat',{messages:history},token);
+  const answer=data.message?.content||'模型没有返回内容。';
+  history.push({role:'assistant',content:answer});
+  if(history.length>11)history=[history[0],...history.slice(-10)];
+  add(answer,'assistant');$('chatStatus').textContent=''; 
+ }catch(e){
+  $('chatStatus').textContent=e.message;$('chatStatus').className='status error';
+  if(e.status===401)resetSession();
+ }finally{button.disabled=false;}
+}
+$('loginBtn').onclick=async()=>{
+ const button=$('loginBtn');button.disabled=true;$('loginStatus').textContent='正在验证…';$('loginStatus').className='status';
+ try{const data=await call('verify-password',{password:$('password').value});token=data.token;localStorage.setItem('lexique-ai-trial-session',token);history=[{role:'system',content:SYSTEM}];showWorkspace();$('loginStatus').textContent='';}
+ catch(e){$('loginStatus').textContent=e.message;$('loginStatus').className='status error';}
+ finally{button.disabled=false;}
+};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
+$('logoutBtn').onclick=resetSession;
+$('sendBtn').onclick=()=>{const value=$('prompt').value;$('prompt').value='';submitPrompt(value);};
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('sendBtn').click();}});
-if(token){showWorkspace();}
+$('topicBtn').onclick=()=>{const topic=$('topic').value.trim();if(!topic)return;$('topicBtn').disabled=true;submitPrompt('请围绕主题“'+topic+'”推荐 8 个适合 '+$('topicLevel').value+' 学习者掌握的法语词汇。每个词提供词性、中文释义、常见搭配和一条自然例句。优先选择真实常用、具有表达价值的词汇，避免冷僻词和重复词。').finally(()=>$('topicBtn').disabled=false);};
+$('wordBtn').onclick=()=>{const word=$('word').value.trim();if(!word)return;$('wordBtn').disabled=true;submitPrompt('请对法语词汇“'+word+'”进行 '+$('wordLevel').value+' 水平的精学分析：确认词性与核心义，说明语义范围和语域，给出常见搭配、自然例句，并在必要时辨析近义词。请优先讲清楚实际使用方法，不要堆砌无关信息。').finally(()=>$('wordBtn').disabled=false);};
+$('practiceBtn').onclick=()=>{const target=$('practiceTarget').value.trim();if(!target)return;$('practiceBtn').disabled=true;submitPrompt('请围绕“'+target+'”生成 4 道'+$('practiceType').value+'练习，难度适合 B2–C1。题目应有明确语境和作答要求，暂时不要提供答案。').finally(()=>$('practiceBtn').disabled=false);};
+$('feedbackBtn').onclick=()=>{const context=$('answerContext').value.trim(),answer=$('answer').value.trim();if(!answer)return;$('feedbackBtn').disabled=true;submitPrompt('请批改我的法语学习答案。题目/目标词汇：'+(context||'未注明')+'。我的答案：'+answer+'。请判断是否正确，指出具体语言问题并解释，给出一版自然、准确的修改稿。').finally(()=>$('feedbackBtn').disabled=false);};
+if(token)showWorkspace();
 })();
-</script></body></html>
+</script>
+</body></html>
