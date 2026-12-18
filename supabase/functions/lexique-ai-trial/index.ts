@@ -2,6 +2,7 @@
 const allowedOrigins = new Set(["https://lorrainesufr0829-pixel.github.io","http://localhost:5500","http://127.0.0.1:5500"]);
 const encoder = new TextEncoder();
 const DAY = 86400;
+const externalSystemPrompt = "你是 LEXIQUE AI 外部法语词汇学习助手，服务对象为 B1–C1 学习者。只处理法语词汇学习相关任务：主题词汇推荐、词义分析、搭配与例句、语境练习、答案批改和学习策略反馈。对无关请求，简短说明你只提供法语词汇学习支持并引导用户回到学习任务。用中文解释，法语内容保留原文；回答准确、清晰、适度简洁，不展示思考过程。词义分析说明词性、核心义、语域/语义范围、常见搭配和自然例句；推荐词汇应真实常用、符合指定 CEFR 等级；练习先给题目，不主动泄露答案；批改指出具体错误并给出自然修改稿。不确定时明确说明，不要猜测。";
 function cors(origin: string | null) {
   return {"Access-Control-Allow-Origin":origin&&allowedOrigins.has(origin)?origin:"null","Access-Control-Allow-Headers":"content-type, x-studio-action, x-studio-admin-token, x-studio-access-token, x-studio-session-token","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 }
@@ -117,8 +118,9 @@ Deno.serve(async req=>{
     if(!isAdmin&&(!row||!await session(req,row))) return json({error:"会话已过期或无效，请重新输入通行密码。"},401,origin);
     const payload=await req.json();
     const messages=Array.isArray(payload?.messages)?payload.messages:null;
-    if(!messages||messages.length<1||messages.length>20) return json({error:"A conversation with 1–20 messages is required."},400,origin);
-    const safeMessages=messages.map((m:any)=>({role:["system","user","assistant"].includes(m?.role)?m.role:"user",content:String(m?.content??"").slice(0,18000)}));
+    if(!messages||messages.length<1||messages.length>(isAdmin?20:19)) return json({error:"A conversation with 1–20 messages is required."},400,origin);
+    const normalizedMessages=messages.map((m:any)=>({role:["system","user","assistant"].includes(m?.role)?m.role:"user",content:String(m?.content??"").slice(0,18000)}));
+    const safeMessages=isAdmin?normalizedMessages:[{role:"system",content:externalSystemPrompt},...normalizedMessages.filter((m:any)=>m.role!=="system")];
     const apiKey=Deno.env.get("QIANWEN_API_KEY")||"";
     if(!apiKey) return json({error:"云端模型服务尚未配置。"},503,origin);
     const upstream=await fetch("https://maas.qianwenaiapi.com/compatible-mode/v1/chat/completions",{
