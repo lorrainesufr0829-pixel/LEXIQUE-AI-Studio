@@ -82,11 +82,13 @@ Deno.serve(async req=>{
       await db("lexique_ai_access_attempts?attempted_at=lt."+encodeURIComponent(cleanupBefore),{method:"DELETE",headers:{"Prefer":"return=minimal"}});
       const attempts=await db("lexique_ai_access_attempts?ip_hash=eq."+encodeURIComponent(fingerprint)+"&attempted_at=gte."+encodeURIComponent(cutoff)+"&select=id");
       if(attempts.length>=10) return json({error:"尝试次数过多，请 15 分钟后再试。"},429,origin);
-      await db("lexique_ai_access_attempts",{method:"POST",body:JSON.stringify({ip_hash:fingerprint})});
       const row=await control();
       if(!row) return json({error:"管理员尚未设置外部通行密码。"},503,origin);
       const actual=await derive(password,unb64(row.password_salt));
-      if(!equal(actual,unb64(row.password_hash))) return json({error:"通行密码不正确。"},401,origin);
+      if(!equal(actual,unb64(row.password_hash))) {
+        await db("lexique_ai_access_attempts",{method:"POST",body:JSON.stringify({ip_hash:fingerprint})});
+        return json({error:"通行密码不正确。"},401,origin);
+      }
       const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
       if(secret.length<32) return json({error:"Session secret is not configured correctly."},503,origin);
       const now=Math.floor(Date.now()/1000);
