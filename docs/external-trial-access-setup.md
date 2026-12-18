@@ -1,17 +1,19 @@
 # 外部试用访问控制（实施分支）
 
-本改动为 LEXIQUE AI Studio 增加独立的外部访问控制后端，不触碰正式 LEXIQUE 网站。
+本改动为 LEXIQUE AI Studio 增加独立的外部访问控制后端。**AI Studio 与正式 LEXIQUE 共用同一个 Supabase 项目**，但使用独立的 Edge Function、访问控制表、私有 Skill Storage bucket 和 Function Secrets；不修改正式词汇、用户进度、Auth 等业务表，也不把外部试用数据写入正式学习数据。
 
-## Supabase 数据库
+## Supabase 项目与数据库
 
-在 **LEXIQUE AI Studio 专用** Supabase 项目 SQL Editor 执行：
+所有 Supabase 操作均在正式 **LEXIQUE** 项目（project ref：`uccznppecrkdbgykrucx`）内进行。不要创建或切换到另一个 Supabase 项目。
+
+在该项目 SQL Editor 执行：
 `supabase/migrations/20261218_external_trial_access.sql`
 
-表仅允许 service_role 访问，不向 anon/authenticated 开放。登录失败只保存客户端地址的 SHA-256 摘要，不保存原始 IP；每个摘要在 15 分钟内最多允许 10 次错误密码尝试，成功登录不会占用失败次数，旧记录在后续验证请求中清理。
+本迁移只创建 AI Studio 专用的 `lexique_ai_access_control`、`lexique_ai_access_attempts` 两张访问控制表，以及私有 Storage bucket `lexique-ai-skills`；不会改动正式词汇、用户进度或 Auth 表。访问控制表仅允许 service_role 访问，不向 anon/authenticated 开放。登录失败只保存客户端地址的 SHA-256 摘要，不保存原始 IP；每个摘要在 15 分钟内最多允许 10 次错误密码尝试，成功登录不会占用失败次数，旧记录在后续验证请求中清理。
 
 ## Skill 资源上传（必须在发布前完成）
 
-迁移会创建私有 Storage bucket：`lexique-ai-skills`。在合并删除旧公开文件的改动之前，先从当前 `main` 分支下载以下 7 个文件，并上传到该 bucket，保留完全相同的对象路径：
+迁移会创建私有 Storage bucket：`lexique-ai-skills`。从当前 `main` 分支下载以下 7 个文件，并上传到该 bucket，保留完全相同的对象路径：
 
 - `js/skills/theme-vocabulary.js`
 - `js/skills/word-meaning-analysis.js`
@@ -25,11 +27,13 @@ bucket 必须保持 **Private**。Edge Function 只在管理员身份验证成�
 
 ## Edge Function Secrets
 
-为 `lexique-ai-trial` 配置：
+在共用的 **LEXIQUE** Supabase 项目中，为 `lexique-ai-trial` 配置：
+
 - `QIANWEN_API_KEY`：现有千问 API Key
 - `LEXIQUE_AI_ACCESS_TOKEN`：管理员专用口令（保留现有值，不发给外部用户）
 - `LEXIQUE_AI_SESSION_SECRET`：新生成的高强度随机字符串（至少 32 字节）
-- `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY`：Studio Supabase 项目 URL 和 service-role key
+- `SUPABASE_URL`：当前 LEXIQUE 项目的 Project URL
+- `SUPABASE_SERVICE_ROLE_KEY`：当前 LEXIQUE 项目的 service_role key
 
 Service-role key 和千问 API Key 只能保存在 Supabase Function Secrets，不能放进 HTML、JavaScript、GitHub Pages 或发给外部试用者。
 
@@ -59,13 +63,13 @@ $rng.Dispose()
 
 **历史版本提醒：** 原 Skill 文件曾存在于公开 GitHub 仓库的历史提交中。删除当前文件路径不会自动清除 Git 历史里的旧版本，因此不能把这次修改描述为彻底抹除了过去的公开记录。如果还要求阻止他人从旧提交恢复源码，需要另行清理 Git 历史或迁移到干净的私有仓库；这会改写仓库历史，不应在未确认的情况下擅自执行。
 
-本分支尚未合并或部署。部署前必须确认迁移执行在 LEXIQUE AI Studio 专用 Supabase 项目，而非正式 LEXIQUE 网站项目；还必须先部署并验证新的 Edge Function，再发布更新后的管理员页面。
+本分支尚未合并或部署。部署前需先在共用的 LEXIQUE Supabase 项目完成迁移、私有文件上传和 Secrets 配置，再部署新的 Edge Function 并验证；最后才合并 PR 发布更新后的页面。
 
 ## 推荐部署顺序
 
-1. 在 LEXIQUE AI Studio 专用 Supabase 项目执行迁移 SQL。
-2. 将上面列出的 7 个文件上传到私有 bucket，并确认对象路径完全一致。
-3. 检查/配置 Function Secrets，保留现有管理员口令和千问 API Key。
+1. 在 **LEXIQUE** Supabase 项目（`uccznppecrkdbgykrucx`）确认迁移已执行；迁移只涉及 AI Studio 专用访问控制对象。
+2. 将上面列出的 7 个文件上传到该项目的私有 bucket，并确认对象路径完全一致。
+3. 检查/配置 Function Secrets，保留现有管理员口令和千问 API Key，并设置 Session Secret、Project URL 和 service_role key。
 4. 从本分支部署更新后的 `lexique-ai-trial` Edge Function。
 5. 先打开 `admin-access.html` 检查配置并设置共享通行密码；再测试管理员工作台能否加载 Skills。
 6. 确认管理员工作台和外部试用页均正常后，再合并 PR，让 GitHub Pages 发布新页面。
@@ -102,4 +106,3 @@ $rng.Dispose()
 5. 使用外部试用会话请求 Skill 文档或管理接口，必须被拒绝；外部页面不得出现 Skill 管理入口。
 
 只有以上检查全部通过，才将 3 个 Skill 的私有资源加载与独立管理标记为验收完成。
-
