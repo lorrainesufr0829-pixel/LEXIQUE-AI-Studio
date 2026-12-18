@@ -50,9 +50,8 @@ button{border:0;border-radius:10px;padding:11px 15px;background:#477c61;color:wh
 (()=>{'use strict';
 const API='https://uccznppecrkdbgykrucx.supabase.co/functions/v1/lexique-ai-trial';
 const $=id=>document.getElementById(id);
-const SYSTEM='你是 LEXIQUE AI，一名面向法语 B1–C1 学习者的法语词汇教学助手。请用中文解释，法语例词、搭配和例句保持法语原文。回答准确、清晰、适度简洁，不展示思考过程。词义分析应说明词性、核心义、语域/语义范围、常见搭配、自然例句及必要的近义词辨析；主题推荐应提供真实常用且符合 CEFR 等级的词汇，不编造词语；练习必须给出清晰题目和作答要求，先不要直接泄露答案；批改应逐项指出正误并解释，给出更自然的法语表达。遇到不确定的词义或用法时明确说明，不要猜测。';
 let token=localStorage.getItem('lexique-ai-trial-session')||'';
-let history=[{role:'system',content:SYSTEM}];
+let history=[];
 async function call(action,body={},session=''){
  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-studio-action':action,...(session?{'x-studio-session-token':session}:{})},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));
@@ -62,18 +61,18 @@ async function call(action,body={},session=''){
 function showWorkspace(){$('login').classList.add('hidden');$('workspace').classList.remove('hidden');}
 function showLogin(){$('workspace').classList.add('hidden');$('login').classList.remove('hidden');}
 function add(text,role){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;}
-function resetSession(){token='';history=[{role:'system',content:SYSTEM}];localStorage.removeItem('lexique-ai-trial-session');showLogin();}
+function resetSession(){token='';history=[];localStorage.removeItem('lexique-ai-trial-session');showLogin();}
 async function submitPrompt(text){
  const prompt=text.trim();if(!prompt)return;
  const button=$('sendBtn');button.disabled=true;
  add(prompt,'user');history.push({role:'user',content:prompt});
- if(history.length>11)history=[history[0],...history.slice(-10)];
+ if(history.length>10)history=history.slice(-10);
  $('chatStatus').textContent='正在生成回答…';$('chatStatus').className='status';
  try{
   const data=await call('chat',{messages:history},token);
   const answer=data.message?.content||'模型没有返回内容。';
   history.push({role:'assistant',content:answer});
-  if(history.length>11)history=[history[0],...history.slice(-10)];
+  if(history.length>10)history=history.slice(-10);
   add(answer,'assistant');$('chatStatus').textContent=''; 
  }catch(e){
   $('chatStatus').textContent=e.message;$('chatStatus').className='status error';
@@ -82,7 +81,7 @@ async function submitPrompt(text){
 }
 $('loginBtn').onclick=async()=>{
  const button=$('loginBtn');button.disabled=true;$('loginStatus').textContent='正在验证…';$('loginStatus').className='status';
- try{const data=await call('verify-password',{password:$('password').value});token=data.token;localStorage.setItem('lexique-ai-trial-session',token);history=[{role:'system',content:SYSTEM}];showWorkspace();$('loginStatus').textContent='';}
+ try{const data=await call('verify-password',{password:$('password').value});token=data.token;localStorage.setItem('lexique-ai-trial-session',token);history=[];showWorkspace();$('loginStatus').textContent='';}
  catch(e){$('loginStatus').textContent=e.message;$('loginStatus').className='status error';}
  finally{button.disabled=false;}
 };
