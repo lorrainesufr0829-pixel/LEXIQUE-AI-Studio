@@ -9,6 +9,20 @@
 
 表仅允许 service_role 访问，不向 anon/authenticated 开放。登录失败只保存客户端地址的 SHA-256 摘要，不保存原始 IP；每个摘要在 15 分钟内最多允许 10 次错误密码尝试，成功登录不会占用失败次数，旧记录在后续验证请求中清理。
 
+## Skill 资源上传（必须在发布前完成）
+
+迁移会创建私有 Storage bucket：`lexique-ai-skills`。在合并删除旧公开文件的改动之前，先从当前 `main` 分支下载以下 7 个文件，并上传到该 bucket，保留完全相同的对象路径：
+
+- `js/skills/theme-vocabulary.js`
+- `js/skills/word-meaning-analysis.js`
+- `js/skills/vocabulary-practice.js`
+- `js/skills/registry.js`
+- `skills/theme-vocabulary-recommendation/SKILL.md`
+- `skills/word-meaning-analysis/SKILL.md`
+- `skills/vocabulary-practice-feedback/SKILL.md`
+
+bucket 必须保持 **Private**。Edge Function 只在管理员身份验证成功后，使用 service-role key 读取这些对象；不要创建公开 URL，也不要把文件内容重新提交到公开仓库。
+
 ## Edge Function Secrets
 
 为 `lexique-ai-trial` 配置：
