@@ -12,10 +12,13 @@ grant all on table public.lexique_ai_access_control to service_role;
 
 create table if not exists public.lexique_ai_access_attempts (
   id bigint generated always as identity primary key,
+  ip_hash text not null,
   attempted_at timestamptz not null default now()
 );
 alter table public.lexique_ai_access_attempts enable row level security;
 revoke all on table public.lexique_ai_access_attempts from anon, authenticated;
 grant all on table public.lexique_ai_access_attempts to service_role;
+create index if not exists lexique_ai_access_attempts_ip_time_idx
+  on public.lexique_ai_access_attempts (ip_hash, attempted_at);
 create index if not exists lexique_ai_access_attempts_time_idx
   on public.lexique_ai_access_attempts (attempted_at);
