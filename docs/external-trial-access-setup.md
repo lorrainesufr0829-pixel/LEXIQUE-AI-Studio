@@ -25,7 +25,8 @@ Service-role key 和千问 API Key 只能保存在 Supabase Function Secrets，�
 - 外部用户通过 `verify-password` 输入共享通行密码，获得 7 天 HMAC 签名会话。
 - `set-password` 仅管理员可调用；每次更换密码递增 token_version，旧会话即时失效。
 - `tags`、管理员状态和密码轮换均要求管理员身份；外部会话只能调用 `chat`。
-- 外部试用页提供主题词汇推荐、词义分析、练习生成、答案反馈和普通学习对话，不加载 Skill registry 或 Skill 文档。
+- 外部试用页提供主题词汇推荐、词义分析、练习生成、答案反馈和学习对话，不加载 Skill registry 或 Skill 文档。
+- 外部用户的教学系统提示词由 Edge Function 在服务端注入；外部请求中的 system 消息会被剔除，不能通过浏览器改写管理员/教学端系统提示词。
 - 密码使用 PBKDF2-SHA256（310,000 次迭代）加随机盐保存。
 
 ## 重要部署说明
