@@ -1,0 +1,21 @@
+-- LEXIQUE AI external trial access control. Isolated from production LEXIQUE.
+create table if not exists public.lexique_ai_access_control (
+  id integer primary key check (id = 1),
+  password_salt text not null,
+  password_hash text not null,
+  token_version bigint not null default 1,
+  updated_at timestamptz not null default now()
+);
+alter table public.lexique_ai_access_control enable row level security;
+revoke all on table public.lexique_ai_access_control from anon, authenticated;
+grant all on table public.lexique_ai_access_control to service_role;
+
+create table if not exists public.lexique_ai_access_attempts (
+  id bigint generated always as identity primary key,
+  attempted_at timestamptz not null default now()
+);
+alter table public.lexique_ai_access_attempts enable row level security;
+revoke all on table public.lexique_ai_access_attempts from anon, authenticated;
+grant all on table public.lexique_ai_access_attempts to service_role;
+create index if not exists lexique_ai_access_attempts_time_idx
+  on public.lexique_ai_access_attempts (attempted_at);
