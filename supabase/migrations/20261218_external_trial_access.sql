@@ -1,4 +1,5 @@
--- LEXIQUE AI external trial access control. Isolated from production LEXIQUE.
+-- LEXIQUE AI Studio access control objects in the shared LEXIQUE Supabase project.
+-- These tables and the private bucket are separate from production vocabulary/progress data.
 create table if not exists public.lexique_ai_access_control (
   id integer primary key check (id = 1),
   password_salt text not null,
