@@ -22,3 +22,8 @@ create index if not exists lexique_ai_access_attempts_ip_time_idx
   on public.lexique_ai_access_attempts (ip_hash, attempted_at);
 create index if not exists lexique_ai_access_attempts_time_idx
   on public.lexique_ai_access_attempts (attempted_at);
+
+-- Private bucket for administrator-only Skill modules and documentation.
+insert into storage.buckets (id, name, public)
+values ('lexique-ai-skills', 'lexique-ai-skills', false)
+on conflict (id) do update set public = false;
