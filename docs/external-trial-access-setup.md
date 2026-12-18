@@ -7,7 +7,7 @@
 在 **LEXIQUE AI Studio 专用** Supabase 项目 SQL Editor 执行：
 `supabase/migrations/20261218_external_trial_access.sql`
 
-表仅允许 service_role 访问，不向 anon/authenticated 开放。登录失败/验证尝试只保存客户端地址的 SHA-256 摘要，不保存原始 IP；每个摘要在 15 分钟内最多验证 10 次，旧记录在后续验证请求中清理。
+表仅允许 service_role 访问，不向 anon/authenticated 开放。登录失败只保存客户端地址的 SHA-256 摘要，不保存原始 IP；每个摘要在 15 分钟内最多允许 10 次错误密码尝试，成功登录不会占用失败次数，旧记录在后续验证请求中清理。
 
 ## Edge Function Secrets
 
