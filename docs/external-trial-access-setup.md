@@ -33,6 +33,16 @@ bucket 必须保持 **Private**。Edge Function 只在管理员身份验证成�
 
 Service-role key 和千问 API Key 只能保存在 Supabase Function Secrets，不能放进 HTML、JavaScript、GitHub Pages 或发给外部试用者。
 
+在 Windows PowerShell 中生成 `LEXIQUE_AI_SESSION_SECRET` 可使用以下命令（不要把生成结果发到聊天或提交到 GitHub）：
+
+```powershell
+$bytes = New-Object byte[] 48
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
 ## 权限模型
 
 - 管理员请求使用 `x-studio-admin-token`；为兼容现有 Studio，暂时也接受原有 `x-studio-access-token`。
@@ -50,3 +60,14 @@ Service-role key 和千问 API Key 只能保存在 Supabase Function Secrets，�
 **历史版本提醒：** 原 Skill 文件曾存在于公开 GitHub 仓库的历史提交中。删除当前文件路径不会自动清除 Git 历史里的旧版本，因此不能把这次修改描述为彻底抹除了过去的公开记录。如果还要求阻止他人从旧提交恢复源码，需要另行清理 Git 历史或迁移到干净的私有仓库；这会改写仓库历史，不应在未确认的情况下擅自执行。
 
 本分支尚未合并或部署。部署前必须确认迁移执行在 LEXIQUE AI Studio 专用 Supabase 项目，而非正式 LEXIQUE 网站项目；还必须先部署并验证新的 Edge Function，再发布更新后的管理员页面。
+
+## 推荐部署顺序
+
+1. 在 LEXIQUE AI Studio 专用 Supabase 项目执行迁移 SQL。
+2. 将上面列出的 7 个文件上传到私有 bucket，并确认对象路径完全一致。
+3. 检查/配置 Function Secrets，保留现有管理员口令和千问 API Key。
+4. 从本分支部署更新后的 `lexique-ai-trial` Edge Function。
+5. 先打开 `admin-access.html` 检查配置并设置共享通行密码；再测试管理员工作台能否加载 Skills。
+6. 确认管理员工作台和外部试用页均正常后，再合并 PR，让 GitHub Pages 发布新页面。
+
+**不要先合并 PR 再部署 Edge Function**：新版本管理员页面会先调用管理员验证和私有 Skill 资源接口；若后端尚未更新，工作台会停留在管理员验证页。
