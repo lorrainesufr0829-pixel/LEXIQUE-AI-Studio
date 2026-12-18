@@ -9,7 +9,7 @@ const DAY = 86400;
 function cors(origin: string | null) {
   return {
     "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "null",
-    "Access-Control-Allow-Headers": "content-type, x-studio-action, x-studio-admin-token, x-studio-session-token",
+    "Access-Control-Allow-Headers": "content-type, x-studio-action, x-studio-admin-token, x-studio-access-token, x-studio-session-token",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin"
   };
@@ -52,7 +52,7 @@ async function control() {
 }
 async function admin(req: Request) {
   const expected=Deno.env.get("LEXIQUE_AI_ACCESS_TOKEN")||"";
-  const supplied=req.headers.get("x-studio-admin-token")||"";
+  const supplied=req.headers.get("x-studio-admin-token")||req.headers.get("x-studio-access-token")||"";
   return !!expected && equal(await sha256(supplied),await sha256(expected));
 }
 async function session(req: Request, row: any) {
