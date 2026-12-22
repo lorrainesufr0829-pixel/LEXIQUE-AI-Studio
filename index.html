@@ -179,12 +179,13 @@ function renderRecords(){const root=$('records');root.innerHTML='';if(!records.l
 function log(input,result){records.push({time:new Date().toLocaleString(),input,result});write('records',JSON.stringify(records));renderRecords()}
 function baseUrl(){return $('endpoint').value.trim().replace(/\/+$/,'')}
 const CLOUD_FUNCTION_URL='https://uccznppecrkdbgykrucx.supabase.co/functions/v1/lexique-ai-trial';
-function localFetch(url,options={}){
- if(!authSession?.access_token)throw new Error('请先登录正式 LEXIQUE 账户，Studio 才能使用 AI。');
+async function localFetch(url,options={}){
+ const currentSession=await getAuthSession();
+ if(!currentSession?.access_token)throw new Error('请先登录正式 LEXIQUE 账户，Studio 才能使用 AI。');
  if(read('connection-mode','local')==='cloud'){
   if(!studioSessionToken)throw new Error('请先验证 AI 专属口令，开启 Studio 会话。');
   const headers=new Headers(options.headers||{});
-  headers.set('apikey',SUPABASE_KEY);headers.set('Authorization','Bearer '+authSession.access_token);
+  headers.set('apikey',SUPABASE_KEY);headers.set('Authorization','Bearer '+currentSession.access_token);
   headers.set('x-studio-session-token',studioSessionToken);headers.set('x-studio-action','chat');
   return fetch(CLOUD_FUNCTION_URL,{...options,method:'POST',headers,body:options.body??JSON.stringify({}),mode:'cors'});
  }
